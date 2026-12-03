@@ -1,0 +1,372 @@
+import React, { useState } from 'react';
+import { FACTIONS, FACTION_ORDER } from '../data/factions';
+import { HEROES, getHeroById } from '../data/heroes';
+import type { AiTierId, FactionId, MatchConfig, SaveData } from '../data/types';
+import { AI_TIERS } from '../engine/aiController';
+import { audioEngine } from '../engine/audioEngine';
+
+interface HeroSelectScreenProps {
+  config: MatchConfig;
+  aiRecords: SaveData['aiRecords'];
+  onChangeConfig: (patch: Partial<MatchConfig>) => void;
+  onBack: () => void;
+  onStartBattle: () => void;
+}
+
+export const HeroSelectScreen: React.FC<HeroSelectScreenProps> = ({
+  config,
+  aiRecords,
+  onChangeConfig,
+  onBack,
+  onStartBattle,
+}) => {
+  const [p1FactionFilter, setP1FactionFilter] = useState<'all' | FactionId>('all');
+  const [p2FactionFilter, setP2FactionFilter] = useState<'all' | FactionId>('all');
+
+  const p1Hero = getHeroById(config.p1HeroId);
+  const p2Hero = getHeroById(config.p2HeroId);
+  const p1Faction = FACTIONS[p1Hero.faction];
+  const p2Faction = FACTIONS[p2Hero.faction];
+
+  const randomHero = (side: 0 | 1) => {
+    audioEngine.playClick();
+    const pick = HEROES[Math.floor(Math.random() * HEROES.length)];
+    if (side === 0) onChangeConfig({ p1HeroId: pick.id });
+    else onChangeConfig({ p2HeroId: pick.id });
+  };
+
+  const renderHeroGrid = (
+    selectedId: string,
+    filter: 'all' | FactionId,
+    onPick: (id: string) => void,
+  ) => {
+    const list =
+      filter === 'all' ? HEROES : HEROES.filter((h) => h.faction === filter);
+    return (
+      <div className="hero-roster-grid">
+        {list.map((hero) => {
+          const f = FACTIONS[hero.faction];
+          return (
+            <button
+              key={hero.id}
+              type="button"
+              className={`hero-tile ${hero.id === selectedId ? 'selected' : ''}`}
+              onClick={() => {
+                audioEngine.playClick();
+                onPick(hero.id);
+              }}
+            >
+              <img
+                className="hero-tile-avatar"
+                src={hero.avatar}
+                alt={hero.nameZh}
+                style={{ borderColor: f.primaryColor }}
+              />
+              <span className="hero-tile-name">{hero.nameZh}</span>
+              <span style={{ fontSize: 13, color: f.secondaryColor }}>
+                {f.nameZh}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    );
+  };
+
+  return (
+    <div className="page-screen">
+      <div className="page-topbar">
+        <div className="page-title-group">
+          <span className="page-step-badge">STEP 2 · 选英雄</span>
+          <h2 className="page-title">挑选出战幻灵</h2>
+        </div>
+
+        <div className="mode-switch">
+          <button
+            type="button"
+            className={`mode-switch-btn ${config.opponentMode === 'pvp' ? 'active' : ''}`}
+            onClick={() => {
+              audioEngine.playClick();
+              onChangeConfig({ opponentMode: 'pvp' });
+            }}
+          >
+            👥 同学双人同屏
+          </button>
+          <button
+            type="button"
+            className={`mode-switch-btn ${config.opponentMode === 'ai' ? 'active' : ''}`}
+            onClick={() => {
+              audioEngine.playClick();
+              onChangeConfig({ opponentMode: 'ai' });
+            }}
+          >
+            🤖 挑战电脑 AI
+          </button>
+        </div>
+      </div>
+
+      <div className="hero-select-split">
+        {/* P1 Side */}
+        <div className="glass-panel hero-side-panel p1">
+          <div className="hero-preview-row">
+            <img
+              className="hero-preview-img"
+              src={p1Hero.card}
+              alt={p1Hero.nameZh}
+            />
+            <div className="hero-preview-info">
+              <span
+                className="hero-side-tag"
+                style={{ background: 'rgba(255, 90, 54, 0.25)', color: '#ff8a6b' }}
+              >
+                P1 · {p1Faction.nameZh}
+              </span>
+              <div className="hero-name-line">
+                <span className="hero-name-zh">{p1Hero.nameZh}</span>
+                <span className="hero-name-en">{p1Hero.nameEn}</span>
+              </div>
+              <div className="hero-role">
+                {p1Hero.titleZh} · {p1Hero.titleEn}
+              </div>
+              <div className="hero-tagline">“{p1Hero.tagline}”</div>
+              <div
+                className="hero-super-box"
+                style={{ borderLeftColor: p1Faction.primaryColor }}
+              >
+                <strong>大招 · {p1Hero.superZh}</strong>
+                <div style={{ fontSize: 14, color: 'var(--text-2)', marginTop: 3 }}>
+                  {config.skillMode === 'faction'
+                    ? p1Faction.ultimateSummary
+                    : '公平赛模式：造成 300 伤害'}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="faction-tabs">
+            <button
+              type="button"
+              className={`faction-tab ${p1FactionFilter === 'all' ? 'active' : ''}`}
+              onClick={() => setP1FactionFilter('all')}
+            >
+              全部 (15)
+            </button>
+            {FACTION_ORDER.map((fid) => (
+              <button
+                key={fid}
+                type="button"
+                className={`faction-tab ${p1FactionFilter === fid ? 'active' : ''}`}
+                style={
+                  p1FactionFilter === fid
+                    ? { borderColor: FACTIONS[fid].primaryColor, color: FACTIONS[fid].secondaryColor }
+                    : undefined
+                }
+                onClick={() => setP1FactionFilter(fid)}
+              >
+                {FACTIONS[fid].nameZh}
+              </button>
+            ))}
+          </div>
+
+          {renderHeroGrid(config.p1HeroId, p1FactionFilter, (id) =>
+            onChangeConfig({ p1HeroId: id }),
+          )}
+
+          <div className="hero-input-row">
+            <input
+              className="name-input"
+              placeholder="P1 玩家名字（可不填）"
+              maxLength={12}
+              value={config.p1Name}
+              onChange={(e) => onChangeConfig({ p1Name: e.target.value })}
+            />
+            <button
+              type="button"
+              className="btn-secondary"
+              style={{ padding: '0 24px', fontSize: 19 }}
+              onClick={() => randomHero(0)}
+            >
+              🎲 随机
+            </button>
+          </div>
+        </div>
+
+        {/* P2 Side (PvP or AI) */}
+        <div className="glass-panel hero-side-panel p2">
+          <div className="hero-preview-row">
+            <img
+              className="hero-preview-img"
+              src={p2Hero.card}
+              alt={p2Hero.nameZh}
+              style={{ transform: 'scaleX(-1)' }}
+            />
+            <div className="hero-preview-info">
+              <span
+                className="hero-side-tag"
+                style={{ background: 'rgba(47, 200, 255, 0.25)', color: '#7dd3fc' }}
+              >
+                {config.opponentMode === 'ai' ? 'AI 对手' : 'P2'} · {p2Faction.nameZh}
+              </span>
+              <div className="hero-name-line">
+                <span className="hero-name-zh">{p2Hero.nameZh}</span>
+                <span className="hero-name-en">{p2Hero.nameEn}</span>
+              </div>
+              <div className="hero-role">
+                {p2Hero.titleZh} · {p2Hero.titleEn}
+              </div>
+              <div className="hero-tagline">“{p2Hero.tagline}”</div>
+              <div
+                className="hero-super-box"
+                style={{ borderLeftColor: p2Faction.primaryColor }}
+              >
+                <strong>大招 · {p2Hero.superZh}</strong>
+                <div style={{ fontSize: 14, color: 'var(--text-2)', marginTop: 3 }}>
+                  {config.skillMode === 'faction'
+                    ? p2Faction.ultimateSummary
+                    : '公平赛模式：造成 300 伤害'}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {config.opponentMode === 'pvp' ? (
+            <>
+              <div className="faction-tabs">
+                <button
+                  type="button"
+                  className={`faction-tab ${p2FactionFilter === 'all' ? 'active' : ''}`}
+                  onClick={() => setP2FactionFilter('all')}
+                >
+                  全部 (15)
+                </button>
+                {FACTION_ORDER.map((fid) => (
+                  <button
+                    key={fid}
+                    type="button"
+                    className={`faction-tab ${p2FactionFilter === fid ? 'active' : ''}`}
+                    style={
+                      p2FactionFilter === fid
+                        ? { borderColor: FACTIONS[fid].primaryColor, color: FACTIONS[fid].secondaryColor }
+                        : undefined
+                    }
+                    onClick={() => setP2FactionFilter(fid)}
+                  >
+                    {FACTIONS[fid].nameZh}
+                  </button>
+                ))}
+              </div>
+
+              {renderHeroGrid(config.p2HeroId, p2FactionFilter, (id) =>
+                onChangeConfig({ p2HeroId: id }),
+              )}
+
+              <div className="hero-input-row">
+                <input
+                  className="name-input"
+                  placeholder="P2 玩家名字（可不填）"
+                  maxLength={12}
+                  value={config.p2Name}
+                  onChange={(e) => onChangeConfig({ p2Name: e.target.value })}
+                />
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  style={{ padding: '0 24px', fontSize: 19 }}
+                  onClick={() => randomHero(1)}
+                >
+                  🎲 随机
+                </button>
+              </div>
+            </>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  marginBottom: 10,
+                }}
+              >
+                <span style={{ fontSize: 22, fontWeight: 800 }}>选择电脑难度</span>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  style={{ padding: '8px 20px', fontSize: 17 }}
+                  onClick={() => randomHero(1)}
+                >
+                  🔄 换一个对手幻灵
+                </button>
+              </div>
+
+              <div className="ai-tier-grid">
+                {AI_TIERS.map((tier) => {
+                  const rec = aiRecords[tier.id] ?? { wins: 0, losses: 0 };
+                  const played = rec.wins + rec.losses > 0;
+                  return (
+                    <button
+                      key={tier.id}
+                      type="button"
+                      className={`ai-tier-card ${config.aiTier === tier.id ? 'selected' : ''}`}
+                      onClick={() => {
+                        audioEngine.playClick();
+                        onChangeConfig({ aiTier: tier.id as AiTierId });
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                        }}
+                      >
+                        <strong style={{ fontSize: 24 }}>{tier.nameZh}</strong>
+                        <span
+                          style={{
+                            fontSize: 15,
+                            color: played ? '#ffd23f' : 'var(--text-2)',
+                          }}
+                        >
+                          {played ? `胜 ${rec.wins} · 负 ${rec.losses}` : '还没打过'}
+                        </span>
+                      </div>
+                      <div style={{ fontSize: 16, color: 'var(--text-2)', marginTop: 6 }}>
+                        {tier.subtitle}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="page-bottombar">
+        <button
+          type="button"
+          className="btn-secondary"
+          style={{ padding: '16px 40px', fontSize: 24 }}
+          onClick={() => {
+            audioEngine.playClick();
+            onBack();
+          }}
+        >
+          ← 返回备战
+        </button>
+
+        <button
+          type="button"
+          className="btn-primary"
+          style={{ padding: '18px 72px', fontSize: 32, letterSpacing: 4 }}
+          onClick={() => {
+            audioEngine.playClick();
+            onStartBattle();
+          }}
+        >
+          ⚔️ 开 战！
+        </button>
+      </div>
+    </div>
+  );
+};

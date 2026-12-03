@@ -1,0 +1,152 @@
+@keyframes heroBreathe {
+  0%, 100% {
+    transform: translateY(0) scaleY(1);
+  }
+  50% {
+    transform: translateY(-9px) scaleY(1.022);
+  }
+}
+
+@keyframes heroDashRight {
+  0% { transform: translateX(0) scale(1); }
+  35% { transform: translateX(185px) scale(1.12) rotate(5deg); }
+  100% { transform: translateX(0) scale(1); }
+}
+
+@keyframes heroDashLeft {
+  0% { transform: translateX(0) scale(1); }
+  35% { transform: translateX(-185px) scale(1.12) rotate(-5deg); }
+  100% { transform: translateX(0) scale(1); }
+}
+
+@keyframes heroHitRecoil {
+  0% { transform: translateX(0); filter: brightness(1); }
+  20% { transform: translateX(-28px) rotate(-6deg); filter: brightness(2.6) saturate(0.4); }
+  45% { transform: translateX(16px) rotate(3deg); filter: brightness(1.8); }
+  75% { transform: translateX(-8px); filter: brightness(1.2); }
+  100% { transform: translateX(0); filter: brightness(1); }
+}
+
+@keyframes heroHitRecoilRight {
+  0% { transform: translateX(0); filter: brightness(1); }
+  20% { transform: translateX(28px) rotate(6deg); filter: brightness(2.6) saturate(0.4); }
+  45% { transform: translateX(-16px) rotate(-3deg); filter: brightness(1.8); }
+  75% { transform: translateX(8px); filter: brightness(1.2); }
+  100% { transform: translateX(0); filter: brightness(1); }
+}
+
+@keyframes heroKo {
+  0% { transform: translateY(0) rotate(0); opacity: 1; }
+  100% { transform: translateY(65px) rotate(-28deg) scale(0.86); opacity: 0.35; filter: grayscale(0.9); }
+}
+
+@keyframes screenShake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-12px, 8px); }
+  40% { transform: translate(12px, -8px); }
+  60% { transform: translate(-8px, -6px); }
+  80% { transform: translate(8px, 6px); }
+}
+
+@keyframes floatPop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 18px) scale(0.6);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(-50%, -18px) scale(1.18);
+  }
+  75% {
+    opacity: 1;
+    transform: translate(-50%, -68px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -105px) scale(0.92);
+  }
+}
+
+@keyframes superPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 22px var(--gold), 0 0 46px rgba(255, 210, 63, 0.55);
+  }
+  50% {
+    transform: scale(1.09);
+    box-shadow: 0 0 34px #fff, 0 0 64px var(--gold);
+  }
+}
+
+@keyframes cutInSlide {
+  0% {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+  12% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  84% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes cutInArtPush {
+  0% { transform: translateX(-180px) scale(0.9); opacity: 0; }
+  20% { transform: translateX(0) scale(1.04); opacity: 1; }
+  85% { transform: translateX(18px) scale(1.08); opacity: 1; }
+  100% { transform: translateX(80px) scale(1.12); opacity: 0; }
+}
+
+@keyframes comboPop {
+  0% { transform: scale(0.6); opacity: 0.4; }
+  45% { transform: scale(1.24); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes freezePulse {
+  0%, 100% { box-shadow: inset 0 0 36px rgba(47, 200, 255, 0.7); }
+  50% { box-shadow: inset 0 0 64px rgba(184, 241, 255, 0.95); }
+}
+
+.anim-breathe {
+  animation: heroBreathe 2.6s ease-in-out infinite;
+}
+
+.anim-dash-right {
+  animation: heroDashRight 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.anim-dash-left {
+  animation: heroDashLeft 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.anim-hit-left {
+  animation: heroHitRecoil 0.36s ease-out;
+}
+
+.anim-hit-right {
+  animation: heroHitRecoilRight 0.36s ease-out;
+}
+
+.anim-ko {
+  animation: heroKo 0.55s ease-out forwards;
+}
+
+.anim-shake {
+  animation: screenShake 0.32s ease-out;
+}
+
+.anim-super-pulse {
+  animation: superPulse 0.95s ease-in-out infinite;
+}
+
+.anim-combo-pop {
+  animation: comboPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
