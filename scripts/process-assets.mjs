@@ -255,6 +255,14 @@ function findOpaqueBounds(data, width, height) {
   return { left, top, width: right - left + 1, height: bottom - top + 1 };
 }
 
+// Per-hero normalized face focus { cx, cy, size } relative to trimmed bounds (handles tall umbrellas/staffs/horns)
+const AVATAR_CROP_OVERRIDES = {
+  yuki: { cx: 0.41, cy: 0.23, size: 0.24 },
+  bolt: { cx: 0.24, cy: 0.23, size: 0.26 },
+  bamboo: { cx: 0.43, cy: 0.35, size: 0.24 },
+  aegis: { cx: 0.47, cy: 0.2, size: 0.24 },
+};
+
 async function processHeroes() {
   const heroOutDir = path.join(OUT_DIR, 'heroes');
   await ensureDir(heroOutDir);
@@ -270,15 +278,28 @@ async function processHeroes() {
         .ensureAlpha()
         .raw()
         .toBuffer({ resolveWithObject: true });
-      const keyed = chromaKeyBuffer(data, info.width, info.height, chroma);
-      const bounds = findOpaqueBounds(keyed, info.width, info.height);
-      trimmedPng = await sharp(keyed, {
-        raw: { width: info.width, height: info.height, channels: 4 },
+
+      // Detect whether the source image already has a clean transparent background (e.g. official PNG render)
+      const w = info.width;
+      const h = info.height;
+      const cornerIdx = [0, w - 1, (h - 1) * w, h * w - 1];
+      const transparentCorners = cornerIdx.filter((i) => data[i * 4 + 3] < 25).length;
+
+      const processedData =
+        transparentCorners >= 3
+          ? data
+          : chromaKeyBuffer(data, w, h, chroma);
+
+      const bounds = findOpaqueBounds(processedData, w, h);
+      trimmedPng = await sharp(processedData, {
+        raw: { width: w, height: h, channels: 4 },
       })
         .extract(bounds)
         .png()
         .toBuffer();
-      console.log(`[heroes] 3D AI asset processed: ${id}`);
+      console.log(
+        `[heroes] ${transparentCorners >= 3 ? 'native transparent PNG' : '3D chroma-key'} processed: ${id}`,
+      );
     } else {
       const svg = buildHeroSvg(id);
       trimmedPng = await sharp(Buffer.from(svg)).png().toBuffer();
@@ -295,14 +316,25 @@ async function processHeroes() {
       .webp({ quality: 90, alphaQuality: 95 })
       .toFile(path.join(heroOutDir, `${id}-card.webp`));
 
-    // Smart head/bust crop tailored for 5.5-head athletic CGI vs vector fallback
+    // Smart head/bust crop tailored for full-body 3D characters (with per-hero overrides for tall props)
     const meta = await sharp(trimmedPng).metadata();
     const cw = meta.width || 640;
     const ch = meta.height || 640;
-    const cropRatio = isAiAsset ? 0.38 : 0.52;
-    const avSize = Math.min(cw, Math.round(ch * cropRatio));
-    const avLeft = Math.max(0, Math.round((cw - avSize) / 2));
-    const avTop = isAiAsset ? 0 : Math.round(ch * 0.04);
+    const override = AVATAR_CROP_OVERRIDES[id];
+    let avLeft, avTop, avSize;
+
+    if (isAiAsset && override) {
+      avSize = Math.min(cw, ch, Math.round(Math.max(cw, ch) * override.size));
+      avLeft = Math.max(0, Math.min(cw - avSize, Math.round(cw * override.cx - avSize / 2)));
+      avTop = Math.max(0, Math.min(ch - avSize, Math.round(ch * override.cy - avSize / 2)));
+    } else {
+      const aspect = ch / Math.max(1, cw);
+      const cropRatio = isAiAsset ? (aspect > 1.55 ? 0.27 : 0.38) : 0.52;
+      avSize = Math.min(cw, Math.round(ch * cropRatio));
+      avLeft = Math.max(0, Math.round((cw - avSize) / 2));
+      avTop = 0;
+    }
+
     await sharp(trimmedPng)
       .extract({
         left: avLeft,
@@ -310,7 +342,7 @@ async function processHeroes() {
         width: Math.min(avSize, cw - avLeft),
         height: Math.min(avSize, ch - avTop),
       })
-      .resize(192, 192, { fit: 'cover', position: 'top' })
+      .resize(192, 192, { fit: 'cover', position: 'center' })
       .webp({ quality: 90, alphaQuality: 95 })
       .toFile(path.join(heroOutDir, `${id}-avatar.webp`));
   }

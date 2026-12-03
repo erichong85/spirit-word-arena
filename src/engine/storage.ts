@@ -30,7 +30,7 @@ export const DEFAULT_CONFIG: MatchConfig = {
   opponentMode: 'pvp',
   aiTier: 'classmate',
   p1HeroId: 'leo',
-  p2HeroId: 'yuki',
+  p2HeroId: 'shiba',
   p1Name: '',
   p2Name: '',
 };
