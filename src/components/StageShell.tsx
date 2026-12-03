@@ -1,5 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { audioEngine } from '../engine/audioEngine';
+import {
+  IconExitFullscreen,
+  IconFullscreen,
+  IconVolumeOff,
+  IconVolumeOn,
+} from './Icons';
 
 interface StageShellProps {
   muted: boolean;
@@ -47,6 +53,8 @@ export const StageShell: React.FC<StageShellProps> = ({
     }
   };
 
+  const iconSize = isBattle ? 18 : 22;
+
   return (
     <div className="stage-viewport">
       <div
@@ -63,7 +71,7 @@ export const StageShell: React.FC<StageShellProps> = ({
             title={muted ? '开启声音' : '静音'}
             aria-label={muted ? '开启声音' : '静音'}
           >
-            {muted ? '🔇' : '🔊'}
+            {muted ? <IconVolumeOff size={iconSize} /> : <IconVolumeOn size={iconSize} />}
           </button>
           <button
             type="button"
@@ -72,7 +80,11 @@ export const StageShell: React.FC<StageShellProps> = ({
             title={isFullscreen ? '退出全屏' : '全屏显示'}
             aria-label={isFullscreen ? '退出全屏' : '全屏显示'}
           >
-            {isFullscreen ? '🗗' : '⛶'}
+            {isFullscreen ? (
+              <IconExitFullscreen size={iconSize} />
+            ) : (
+              <IconFullscreen size={iconSize} />
+            )}
           </button>
         </div>
 
@@ -81,7 +93,7 @@ export const StageShell: React.FC<StageShellProps> = ({
 
       {isPortrait && (
         <div className="portrait-tip">
-          📱 建议横屏或在平板/电脑/大屏上游玩，双人同屏体验更佳
+          建议横屏或在平板 / 电脑 / 教室大屏游玩，双人同屏体验更佳
         </div>
       )}
     </div>

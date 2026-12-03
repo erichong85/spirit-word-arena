@@ -2,6 +2,13 @@ import React, { useEffect, useState } from 'react';
 import type { QuizOption, QuizQuestion, SpellingTile } from '../data/types';
 import { evaluateSpellingAnswer } from '../engine/questionGenerator';
 import { audioEngine } from '../engine/audioEngine';
+import {
+  IconBackspace,
+  IconBot,
+  IconRefresh,
+  IconSnowflake,
+  IconVolumeOn,
+} from './Icons';
 
 interface QuizPanelProps {
   side: 0 | 1;
@@ -39,7 +46,6 @@ export const QuizPanel: React.FC<QuizPanelProps> = ({
 }) => {
   const [pickedTileIds, setPickedTileIds] = useState<string[]>([]);
 
-  // Reset spelling picks whenever question changes
   useEffect(() => {
     setPickedTileIds([]);
   }, [question.uid]);
@@ -78,7 +84,6 @@ export const QuizPanel: React.FC<QuizPanelProps> = ({
     setPickedTileIds([]);
   };
 
-  // Physical keyboard support for Spelling mode in 1P (no P1/P2 key collision)
   useEffect(() => {
     if (!enableKeyboardSpelling || question.kind !== 'spelling' || isAi) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -119,38 +124,40 @@ export const QuizPanel: React.FC<QuizPanelProps> = ({
       <div className={`quiz-panel p2 ${isFrozen ? 'frozen' : ''}`}>
         {isFrozen && (
           <div className="quiz-frozen-overlay">
-            ❄️ 冰冻中 {frozenSecLeft.toFixed(1)}s
+            <IconSnowflake size={42} />
+            <span>冰冻中 {frozenSecLeft.toFixed(1)}s</span>
           </div>
         )}
         <div className="quiz-header">
           <div className="quiz-side-id">
-            <span style={{ color: 'var(--p2)' }}>AI</span>
+            <span style={{ color: 'var(--p2)', fontFamily: 'var(--font-display)' }}>AI</span>
             <span>{playerName}</span>
           </div>
-          <span style={{ color: 'var(--text-2)', fontSize: 18 }}>
+          <span style={{ color: 'var(--text-2)', fontSize: 16 }}>
             自动应战中
           </span>
         </div>
         <div className="ai-status-panel">
-          <div style={{ fontSize: 58 }}>{isFrozen ? '🥶' : '🤖'}</div>
-          <div style={{ fontSize: 28, fontWeight: 900 }}>
+          <div style={{ color: isFrozen ? '#2fc8ff' : '#7dd3fc', opacity: 0.85 }}>
+            {isFrozen ? <IconSnowflake size={52} /> : <IconBot size={52} />}
+          </div>
+          <div style={{ fontSize: 25, fontWeight: 900 }}>
             {isFrozen
-              ? '被极寒大招冻结，暂停思考！'
+              ? '被极寒大招冻结，暂停思考'
               : feedback
                 ? feedback.isCorrect
-                  ? '⚡ AI 抢答成功！'
-                  : '💥 AI 答错了，为你回血 +100！'
-                : 'AI 正在思考单词…'}
+                  ? 'AI 抢答命中'
+                  : 'AI 答错，为你回血 +100'
+                : '思考中...'}
           </div>
-          <div style={{ fontSize: 18, color: 'var(--text-2)' }}>
-            专心答好你的题，连对 3 题攒满大招一波带走！
+          <div style={{ fontSize: 16, color: 'var(--text-2)' }}>
+            连对 3 题攒满能量即可释放大招
           </div>
         </div>
       </div>
     );
   }
 
-  // Render spelling slots from targetDisplayMask
   let letterCursor = 0;
 
   return (
@@ -159,26 +166,27 @@ export const QuizPanel: React.FC<QuizPanelProps> = ({
     >
       {isFrozen && (
         <div className="quiz-frozen-overlay">
-          ❄️ 被冰冻！{frozenSecLeft.toFixed(1)}s 后解冻
+          <IconSnowflake size={42} />
+          <span>冰冻中 {frozenSecLeft.toFixed(1)}s</span>
         </div>
       )}
 
-      {/* Top Row: Side Tag + Retry Badge + Countdown */}
       <div className="quiz-header">
         <div className="quiz-side-id">
           <span
             style={{
-              padding: '3px 10px',
-              borderRadius: 8,
+              padding: '2px 9px',
+              borderRadius: 5,
               background: side === 0 ? 'var(--p1)' : 'var(--p2)',
-              color: '#050816',
+              color: '#050814',
               fontFamily: 'var(--font-display)',
+              fontSize: 17,
             }}
           >
             {side === 0 ? 'P1' : 'P2'}
           </span>
           <span>{playerName}</span>
-          {question.isRetry && <span className="retry-pill">🔥 错词回炉</span>}
+          {question.isRetry && <span className="retry-pill">错词回炉</span>}
         </div>
 
         <div className="timer-wrap">
@@ -200,18 +208,17 @@ export const QuizPanel: React.FC<QuizPanelProps> = ({
                         ? '#ff4757'
                         : side === 0
                           ? 'linear-gradient(90deg, #ff5a36, #ffd23f)'
-                          : 'linear-gradient(90deg, #2fc8ff, #a78bff)',
+                          : 'linear-gradient(90deg, #2fc8ff, #93c5fd)',
                   }}
                 />
               </div>
             </>
           ) : (
-            <span style={{ color: 'var(--text-2)', fontSize: 17 }}>∞ 不限时</span>
+            <span style={{ color: 'var(--text-2)', fontSize: 15 }}>不限时</span>
           )}
         </div>
       </div>
 
-      {/* Prompt Area */}
       <div className="quiz-prompt-area">
         {question.promptPic && (
           <img
@@ -222,22 +229,21 @@ export const QuizPanel: React.FC<QuizPanelProps> = ({
         )}
         {question.promptText && (
           <div className="quiz-prompt-text">
-            {question.promptText}
+            <span>{question.promptText}</span>
             {question.kind === 'spelling' && (
               <button
                 type="button"
                 className="spelling-mini-btn"
-                style={{ marginLeft: 14, verticalAlign: 'middle' }}
                 onClick={() => audioEngine.speakWord(question.word.en)}
               >
-                🔊 听发音
+                <IconVolumeOn size={15} />
+                <span>发音</span>
               </button>
             )}
           </div>
         )}
       </div>
 
-      {/* Answer Controls: 4-Choice OR Spelling Letter Tiles */}
       {question.kind === 'spelling' ? (
         <div>
           <div className="spelling-slots">
@@ -297,18 +303,20 @@ export const QuizPanel: React.FC<QuizPanelProps> = ({
               className="spelling-mini-btn"
               onClick={handleBackspace}
             >
-              ⌫ 退格
+              <IconBackspace size={15} />
+              <span>退格</span>
             </button>
             <button
               type="button"
               className="spelling-mini-btn"
               onClick={handleClear}
             >
-              ↺ 清空
+              <IconRefresh size={14} />
+              <span>清空</span>
             </button>
             {enableKeyboardSpelling && (
-              <span style={{ fontSize: 14, color: 'var(--text-2)', alignSelf: 'center' }}>
-                支持键盘直接打字
+              <span style={{ fontSize: 13, color: 'var(--text-2)', alignSelf: 'center' }}>
+                支持键盘直接输入
               </span>
             )}
           </div>

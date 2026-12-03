@@ -2,6 +2,7 @@ import React from 'react';
 import type { QuestionMode, WordItem, WrongWordEntry } from '../data/types';
 import { audioEngine } from '../engine/audioEngine';
 import { PlayModeSelector } from './PlayModeSelector';
+import { IconCheck, IconSwords, IconVolumeOn } from './Icons';
 
 interface WrongWordsModalProps {
   notebook: Record<string, WrongWordEntry>;
@@ -37,10 +38,10 @@ export const WrongWordsModal: React.FC<WrongWordsModalProps> = ({
         style={{
           width: 1080,
           maxHeight: 860,
-          padding: '28px 34px',
+          padding: '26px 32px',
           display: 'flex',
           flexDirection: 'column',
-          gap: 16,
+          gap: 14,
         }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -52,17 +53,17 @@ export const WrongWordsModal: React.FC<WrongWordsModalProps> = ({
           }}
         >
           <div>
-            <h3 style={{ margin: 0, fontSize: 32 }}>
-              🔥 SRS 错词本（共 {entries.length} 词）
+            <h3 style={{ margin: 0, fontSize: 30 }}>
+              SRS 错词本（共 {entries.length} 词）
             </h3>
-            <div style={{ fontSize: 16, color: 'var(--text-2)', marginTop: 4 }}>
-              按答错频次与遗忘曲线排序；攒满 4 个词即可一键发起「错词特训战」
+            <div style={{ fontSize: 15, color: 'var(--text-2)', marginTop: 4 }}>
+              按错题频次与遗忘曲线排序；满 4 词即可发起错词特训战
             </div>
           </div>
           <button
             type="button"
             className="btn-secondary"
-            style={{ padding: '10px 22px', fontSize: 18 }}
+            style={{ padding: '9px 20px', fontSize: 17 }}
             onClick={onClose}
           >
             关闭
@@ -83,7 +84,7 @@ export const WrongWordsModal: React.FC<WrongWordsModalProps> = ({
             overflowY: 'auto',
             display: 'grid',
             gridTemplateColumns: '1fr 1fr',
-            gap: 12,
+            gap: 10,
             paddingRight: 6,
           }}
         >
@@ -92,12 +93,12 @@ export const WrongWordsModal: React.FC<WrongWordsModalProps> = ({
               style={{
                 gridColumn: '1 / -1',
                 textAlign: 'center',
-                padding: 60,
-                fontSize: 22,
+                padding: 56,
+                fontSize: 20,
                 color: 'var(--text-2)',
               }}
             >
-              🎉 太棒了！目前错词本空空如也。
+              目前错词本为空，继续保持。
             </div>
           )}
 
@@ -105,28 +106,29 @@ export const WrongWordsModal: React.FC<WrongWordsModalProps> = ({
             <div
               key={key}
               className="missed-row"
-              style={{ border: '1px solid rgba(255,255,255,0.1)' }}
+              style={{ border: '1px solid rgba(120, 156, 255, 0.14)' }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <button
                   type="button"
                   className="spelling-mini-btn"
+                  aria-label={`朗读 ${item.en}`}
                   onClick={() => audioEngine.speakWord(item.en)}
                 >
-                  🔊
+                  <IconVolumeOn size={15} />
                 </button>
                 <div>
-                  <strong style={{ fontSize: 21 }}>{item.en}</strong>
-                  <div style={{ fontSize: 15, color: '#93c5fd' }}>{item.zh}</div>
+                  <strong style={{ fontSize: 20 }}>{item.en}</strong>
+                  <div style={{ fontSize: 14, color: '#93c5fd' }}>{item.zh}</div>
                 </div>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <span
                   style={{
-                    fontSize: 14,
-                    padding: '3px 10px',
-                    borderRadius: 8,
-                    background: 'rgba(255, 90, 54, 0.22)',
+                    fontSize: 13,
+                    padding: '3px 9px',
+                    borderRadius: 6,
+                    background: 'rgba(255, 90, 54, 0.2)',
                     color: '#fca5a5',
                   }}
                 >
@@ -138,7 +140,8 @@ export const WrongWordsModal: React.FC<WrongWordsModalProps> = ({
                   title="标记已掌握并移出"
                   onClick={() => onRemoveWord(key)}
                 >
-                  ✓ 移出
+                  <IconCheck size={14} />
+                  <span>移出</span>
                 </button>
               </div>
             </div>
@@ -156,7 +159,7 @@ export const WrongWordsModal: React.FC<WrongWordsModalProps> = ({
             <button
               type="button"
               className="btn-danger"
-              style={{ padding: '12px 24px', fontSize: 18 }}
+              style={{ padding: '11px 22px', fontSize: 17 }}
               onClick={onClearAll}
             >
               清空错词本
@@ -170,8 +173,8 @@ export const WrongWordsModal: React.FC<WrongWordsModalProps> = ({
             disabled={!canPractice}
             className="btn-primary"
             style={{
-              padding: '14px 36px',
-              fontSize: 22,
+              padding: '13px 32px',
+              fontSize: 20,
               opacity: canPractice ? 1 : 0.4,
             }}
             onClick={() => {
@@ -181,7 +184,8 @@ export const WrongWordsModal: React.FC<WrongWordsModalProps> = ({
               );
             }}
           >
-            ⚔️ 发起错词特训战 ({entries.length} 词)
+            <IconSwords size={20} />
+            <span>发起错词特训战 ({entries.length} 词)</span>
           </button>
         </div>
       </div>
