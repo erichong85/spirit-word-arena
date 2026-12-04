@@ -73,7 +73,7 @@ async function ensureDir(dir) {
 }
 
 async function findRawFile(dir, baseName) {
-  for (const ext of ['.png', '.jpg', '.jpeg', '.webp']) {
+  for (const ext of ['.avif', '.png', '.jpg', '.jpeg', '.webp']) {
     const p = path.join(dir, `${baseName}${ext}`);
     try {
       await fs.access(p);
@@ -350,24 +350,47 @@ async function processHeroes() {
 
 async function processWordSheets() {
   const wordsOutDir = path.join(OUT_DIR, 'words');
+  const thiingsDir = path.join(RAW_DIR, 'words-thiings');
   const fluentDir = path.join(RAW_DIR, 'words-3d');
   await ensureDir(wordsOutDir);
 
   for (const [sheetName, words] of Object.entries(WORD_SHEETS)) {
-    const rawFile = await findRawFile(path.join(RAW_DIR, 'word-sheets'), sheetName);
-    if (rawFile) {
-      const meta = await sharp(rawFile).metadata();
-      const W = meta.width || 1024;
-      const H = meta.height || 1024;
-      const cellW = Math.floor(W / 4);
-      const cellH = Math.floor(H / 4);
-      const insetX = Math.round(cellW * 0.03);
-      const insetY = Math.round(cellH * 0.03);
+    const rawSheet = await findRawFile(path.join(RAW_DIR, 'word-sheets'), sheetName);
+    let sheetMeta = null;
+    if (rawSheet) {
+      sheetMeta = await sharp(rawSheet).metadata();
+    }
 
-      for (let i = 0; i < words.length; i++) {
+    let thiingsCount = 0;
+    let sheetCount = 0;
+    let fluentCount = 0;
+    let svgCount = 0;
+
+    for (let i = 0; i < words.length; i++) {
+      const slug = words[i];
+      const thiingsFile = await findRawFile(thiingsDir, slug);
+
+      if (thiingsFile) {
+        await sharp(thiingsFile)
+          .resize(228, 228, { fit: 'contain', background: { r: 255, g: 255, b: 255, alpha: 0 } })
+          .extend({ top: 14, bottom: 14, left: 14, right: 14, background: { r: 255, g: 255, b: 255, alpha: 1 } })
+          .flatten({ background: { r: 255, g: 255, b: 255 } })
+          .webp({ quality: 92 })
+          .toFile(path.join(wordsOutDir, `${slug}.webp`));
+        thiingsCount++;
+        continue;
+      }
+
+      if (rawSheet && sheetMeta) {
+        const W = sheetMeta.width || 1024;
+        const H = sheetMeta.height || 1024;
+        const cellW = Math.floor(W / 4);
+        const cellH = Math.floor(H / 4);
+        const insetX = Math.round(cellW * 0.03);
+        const insetY = Math.round(cellH * 0.03);
         const row = Math.floor(i / 4);
         const col = i % 4;
-        await sharp(rawFile)
+        await sharp(rawSheet)
           .extract({
             left: col * cellW + insetX,
             top: row * cellH + insetY,
@@ -376,31 +399,33 @@ async function processWordSheets() {
           })
           .resize(256, 256, { fit: 'contain', background: { r: 255, g: 255, b: 255, alpha: 1 } })
           .webp({ quality: 90 })
-          .toFile(path.join(wordsOutDir, `${words[i]}.webp`));
+          .toFile(path.join(wordsOutDir, `${slug}.webp`));
+        sheetCount++;
+        continue;
       }
-      console.log(`[words] sliced 3D AI sheet ${sheetName} -> ${words.length} icons`);
-    } else {
-      let fluentCount = 0;
-      for (const slug of words) {
-        const single3d = await findRawFile(fluentDir, slug);
-        if (single3d) {
-          await sharp(single3d)
-            .resize(220, 220, { fit: 'contain', background: { r: 255, g: 255, b: 255, alpha: 0 } })
-            .extend({ top: 18, bottom: 18, left: 18, right: 18, background: { r: 255, g: 255, b: 255, alpha: 1 } })
-            .flatten({ background: { r: 255, g: 255, b: 255 } })
-            .webp({ quality: 92 })
-            .toFile(path.join(wordsOutDir, `${slug}.webp`));
-          fluentCount++;
-        } else {
-          const svg = buildWordIconSvg(slug);
-          await sharp(Buffer.from(svg))
-            .resize(256, 256)
-            .webp({ quality: 88 })
-            .toFile(path.join(wordsOutDir, `${slug}.webp`));
-        }
+
+      const single3d = await findRawFile(fluentDir, slug);
+      if (single3d) {
+        await sharp(single3d)
+          .resize(220, 220, { fit: 'contain', background: { r: 255, g: 255, b: 255, alpha: 0 } })
+          .extend({ top: 18, bottom: 18, left: 18, right: 18, background: { r: 255, g: 255, b: 255, alpha: 1 } })
+          .flatten({ background: { r: 255, g: 255, b: 255 } })
+          .webp({ quality: 92 })
+          .toFile(path.join(wordsOutDir, `${slug}.webp`));
+        fluentCount++;
+      } else {
+        const svg = buildWordIconSvg(slug);
+        await sharp(Buffer.from(svg))
+          .resize(256, 256)
+          .webp({ quality: 88 })
+          .toFile(path.join(wordsOutDir, `${slug}.webp`));
+        svgCount++;
       }
-      console.log(`[words] ${sheetName}: ${fluentCount} Fluent 3D + ${words.length - fluentCount} stylized 3D SVGs`);
     }
+
+    console.log(
+      `[words] ${sheetName}: ${thiingsCount} thiings.co + ${sheetCount} AI-sheet + ${fluentCount} Fluent + ${svgCount} 3D-SVG`,
+    );
   }
 }
 

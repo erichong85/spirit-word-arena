@@ -92,7 +92,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </div>
 
         <div className="home-meta-line">
-          双人同屏 · 打电脑 · 单人闯关 · 离线可用
+          双人同屏 · 打电脑 · 单人闯关 · 离线可用 · 3D Icons by{' '}
+          <a
+            href="https://www.thiings.co"
+            target="_blank"
+            rel="noreferrer"
+            style={{ color: 'inherit', textDecoration: 'underline' }}
+          >
+            thiings.co
+          </a>
         </div>
       </div>
     </div>
