@@ -113,7 +113,8 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
     battle.players[1].hp,
   ]);
   const [fighterAnim, setFighterAnim] = useState<[string, string]>(['', '']);
-  const [shaking, setShaking] = useState(false);
+  const [afterimage, setAfterimage] = useState<[number, number]>([0, 0]);
+  const [shakeMode, setShakeMode] = useState<'none' | 'light' | 'heavy'>('none');
   const [cutIn, setCutIn] = useState<{ heroId: string; side: 0 | 1 } | null>(null);
   const [callouts, setCallouts] = useState<FloatingCallout[]>([]);
   const calloutSeq = useRef(0);
@@ -168,16 +169,34 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
     }, 380);
   }, []);
 
-  const triggerShake = useCallback(() => {
-    setShaking(true);
-    setTimeout(() => setShaking(false), 320);
+  const triggerShake = useCallback((heavy = false) => {
+    setShakeMode(heavy ? 'heavy' : 'light');
+    setTimeout(() => setShakeMode('none'), heavy ? 490 : 330);
+  }, []);
+
+  const triggerAfterimage = useCallback((side: 0 | 1) => {
+    const id = Date.now();
+    setAfterimage((prev) => {
+      const next: [number, number] = [...prev];
+      next[side] = id;
+      return next;
+    });
+    setTimeout(() => {
+      setAfterimage((prev) => {
+        const next: [number, number] = [...prev];
+        if (next[side] === id) next[side] = 0;
+        return next;
+      });
+    }, 390);
   }, []);
 
   const processEvents = useCallback(
     (events: BattleEvent[], nextState: BattleState) => {
       for (const ev of events) {
         if (ev.type === 'hit') {
-          audioEngine.playHit(ev.combo ?? 1);
+          const combo = ev.combo ?? 1;
+          audioEngine.playHit(combo);
+          triggerAfterimage(ev.actor);
           triggerFighterAnim(
             ev.actor,
             ev.actor === 0 ? 'anim-dash-right' : 'anim-dash-left',
@@ -187,13 +206,13 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
             ev.target === 0 ? 'anim-hit-left' : 'anim-hit-right',
           );
           if (ev.faction) {
-            fxRef.current?.spawnAttack(ev.actor, ev.faction, false);
+            fxRef.current?.spawnAttack(ev.actor, ev.faction, false, combo);
           }
-          pushCallout(ev.target, `-${ev.amount}`, '#ff5a36');
-          if ((ev.combo ?? 0) >= 3) {
-            pushCallout(ev.actor, `${ev.combo}连击!`, '#ffd23f');
+          pushCallout(ev.target, `-${ev.amount}`, combo >= 3 ? '#ffd23f' : '#ff5a36');
+          if (combo >= 3) {
+            pushCallout(ev.actor, `${combo}连击!`, '#ffd23f');
           }
-          triggerShake();
+          triggerShake(combo >= 3);
         } else if (ev.type === 'miss') {
           audioEngine.playMiss();
           pushCallout(ev.actor, 'MISS', '#ff4757');
@@ -208,7 +227,8 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
           audioEngine.playSuper();
           setCutIn({ heroId: ev.heroId, side: ev.actor });
           setTimeout(() => setCutIn(null), 1150);
-          fxRef.current?.spawnAttack(ev.actor, ev.faction, true);
+          triggerAfterimage(ev.actor);
+          fxRef.current?.spawnAttack(ev.actor, ev.faction, true, 5);
           triggerFighterAnim(
             ev.actor,
             ev.actor === 0 ? 'anim-dash-right' : 'anim-dash-left',
@@ -218,7 +238,7 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
             ev.target === 0 ? 'anim-hit-left' : 'anim-hit-right',
           );
           pushCallout(ev.target, `-${ev.amount}`, '#ffd23f');
-          triggerShake();
+          triggerShake(true);
         } else if (ev.type === 'freeze') {
           audioEngine.playFreeze();
           fxRef.current?.spawnFreeze(ev.target);
@@ -235,6 +255,7 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
         } else if (ev.type === 'ko') {
           audioEngine.playKo();
           pushCallout(ev.target, 'K.O.!', '#ffd23f');
+          triggerShake(true);
         }
       }
 
@@ -266,6 +287,7 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
       config.campaignStage,
       onMatchFinished,
       pushCallout,
+      triggerAfterimage,
       triggerFighterAnim,
       triggerShake,
     ],
@@ -520,7 +542,15 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
       : 0;
 
   return (
-    <div className={`battle-screen ${shaking ? 'anim-shake' : ''}`}>
+    <div
+      className={`battle-screen ${
+        shakeMode === 'heavy'
+          ? 'anim-heavy-impact'
+          : shakeMode === 'light'
+            ? 'anim-shake'
+            : ''
+      }`}
+    >
       <img
         className="battle-bg"
         src="./assets/ui/arena.webp"
@@ -689,6 +719,15 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
               <span>冰冻中</span>
             </div>
           )}
+          {afterimage[0] > 0 && (
+            <img
+              key={afterimage[0]}
+              className="fighter-sprite fighter-afterimage right"
+              src={p1Hero.idle}
+              alt=""
+              style={{ filter: `drop-shadow(0 0 24px ${p1Faction.primaryColor}) brightness(1.8)` }}
+            />
+          )}
           <div className={p1.hp <= 0 ? 'anim-ko' : fighterAnim[0] || 'anim-breathe'}>
             <img className="fighter-sprite" src={p1Hero.idle} alt={p1Hero.nameZh} />
           </div>
@@ -729,6 +768,15 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
               <IconSnowflake size={18} />
               <span>冰冻中</span>
             </div>
+          )}
+          {afterimage[1] > 0 && (
+            <img
+              key={afterimage[1]}
+              className="fighter-sprite flip fighter-afterimage left"
+              src={p2Hero.idle}
+              alt=""
+              style={{ filter: `drop-shadow(0 0 24px ${p2Faction.primaryColor}) brightness(1.8)` }}
+            />
           )}
           <div className={p2.hp <= 0 ? 'anim-ko' : fighterAnim[1] || 'anim-breathe'}>
             <img

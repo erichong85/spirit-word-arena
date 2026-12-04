@@ -350,6 +350,7 @@ async function processHeroes() {
 
 async function processWordSheets() {
   const wordsOutDir = path.join(OUT_DIR, 'words');
+  const fluentDir = path.join(RAW_DIR, 'words-3d');
   await ensureDir(wordsOutDir);
 
   for (const [sheetName, words] of Object.entries(WORD_SHEETS)) {
@@ -379,14 +380,26 @@ async function processWordSheets() {
       }
       console.log(`[words] sliced 3D AI sheet ${sheetName} -> ${words.length} icons`);
     } else {
+      let fluentCount = 0;
       for (const slug of words) {
-        const svg = buildWordIconSvg(slug);
-        await sharp(Buffer.from(svg))
-          .resize(256, 256)
-          .webp({ quality: 88 })
-          .toFile(path.join(wordsOutDir, `${slug}.webp`));
+        const single3d = await findRawFile(fluentDir, slug);
+        if (single3d) {
+          await sharp(single3d)
+            .resize(220, 220, { fit: 'contain', background: { r: 255, g: 255, b: 255, alpha: 0 } })
+            .extend({ top: 18, bottom: 18, left: 18, right: 18, background: { r: 255, g: 255, b: 255, alpha: 1 } })
+            .flatten({ background: { r: 255, g: 255, b: 255 } })
+            .webp({ quality: 92 })
+            .toFile(path.join(wordsOutDir, `${slug}.webp`));
+          fluentCount++;
+        } else {
+          const svg = buildWordIconSvg(slug);
+          await sharp(Buffer.from(svg))
+            .resize(256, 256)
+            .webp({ quality: 88 })
+            .toFile(path.join(wordsOutDir, `${slug}.webp`));
+        }
       }
-      console.log(`[words] fallback icons rendered for ${sheetName} (${words.length})`);
+      console.log(`[words] ${sheetName}: ${fluentCount} Fluent 3D + ${words.length - fluentCount} stylized 3D SVGs`);
     }
   }
 }
