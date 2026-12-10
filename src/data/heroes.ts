@@ -218,6 +218,18 @@ export const HEROES: Hero[] = [
     'CLOUT',
     'Clout！全力一击，虎拳震地！',
   ),
+  makeHero(
+    'ziyu',
+    'mecha',
+    '菜菜子羽',
+    'CAICAI ZIYU',
+    '机翼绘师',
+    'SOUL PAINTER',
+    '先给你画个抽象肖像，顺手拿下这题胜利！',
+    '灵魂画手',
+    'SOUL PAINTER',
+    '灵魂画手！光翼落笔，全屏抽象暴击！',
+  ),
 
   // === 灵动生息 VERDANT ===
   makeHero(

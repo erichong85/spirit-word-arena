@@ -27,6 +27,7 @@ const HERO_IDS = [
   { id: 'rocket', chroma: 'green' },
   { id: 'aegis', chroma: 'green' },
   { id: 'chip', chroma: 'green' },
+  { id: 'ziyu', chroma: 'green' },
   { id: 'bamboo', chroma: 'magenta' },
   { id: 'flora', chroma: 'magenta' },
   { id: 'zephyr', chroma: 'magenta' },
@@ -268,7 +269,8 @@ const AVATAR_CROP_OVERRIDES = {
   hound: { cx: 0.65, cy: 0.13, size: 0.25 },
   capri: { cx: 0.5, cy: 0.17, size: 0.24 },
   hawkmoth: { cx: 0.58, cy: 0.1, size: 0.21 },
-  caicai: { cx: 0.49, cy: 0.13, size: 0.27 },
+  caicai: { cx: 0.51, cy: 0.13, size: 0.25 },
+  ziyu: { cx: 0.49, cy: 0.16, size: 0.3 },
 };
 
 async function processHeroes() {

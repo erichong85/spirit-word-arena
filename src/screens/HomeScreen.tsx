@@ -36,7 +36,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           alt="奇迹单词擂台 SPIRIT WORD ARENA"
         />
         <p className="home-subtitle">
-          5 大流派 · {HEROES.length} 位幻灵 · 看图与拼写双模式
+          5 大流派 · {HEROES.length} 位超级英雄 · 看图与拼写双模式
         </p>
       </div>
 
