@@ -526,6 +526,29 @@ const EMOJI_ART_MAP = {
 };
 
 export function buildWordIconSvg(slug) {
+  // 0. Glossy 3D pink-and-blue kids school eraser
+  if (slug === 'eraser') {
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+      <defs>
+        <linearGradient id="erPink" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ff85b3"/>
+          <stop offset="100%" stop-color="#e11d74"/>
+        </linearGradient>
+        <linearGradient id="erBlue" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#60a5fa"/>
+          <stop offset="100%" stop-color="#1d4ed8"/>
+        </linearGradient>
+      </defs>
+      <rect width="256" height="256" rx="32" fill="#ffffff"/>
+      <g transform="rotate(-26 128 128)">
+        <rect x="44" y="84" width="168" height="92" rx="18" fill="url(#erPink)" stroke="#9d174d" stroke-width="4"/>
+        <rect x="134" y="84" width="78" height="92" rx="14" fill="url(#erBlue)" stroke="#1e3a8a" stroke-width="4"/>
+        <rect x="124" y="84" width="18" height="92" fill="#f8fafc"/>
+        <rect x="56" y="96" width="140" height="16" rx="8" fill="#ffffff" opacity="0.35"/>
+      </g>
+    </svg>`;
+  }
+
   // 1. Glossy 3D Paint Bucket for Colors
   if (COLOR_BUCKETS[slug]) {
     const col = COLOR_BUCKETS[slug];

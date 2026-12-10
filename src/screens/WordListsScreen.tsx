@@ -7,6 +7,16 @@ import {
   parseBulkWordText,
   parseImportedWordListsJson,
 } from '../engine/storage';
+import {
+  IconBack,
+  IconCheck,
+  IconCopy,
+  IconDownload,
+  IconLock,
+  IconTrash,
+  IconUpload,
+  IconVolumeOn,
+} from '../components/Icons';
 
 interface WordListsScreenProps {
   wordLists: WordList[];
@@ -86,11 +96,10 @@ export const WordListsScreen: React.FC<WordListsScreenProps> = ({
     onSaveCustomList(cloned);
     setFilter('全部');
     selectList(cloned);
-    showToast('已复制为自定义词表，现在可以自由修改！');
+    showToast('已复制为自定义词表，现在可以自由修改');
   };
 
   const parsedWords = useMemo(() => {
-    // Preserve picture paths when editing a cloned list whose words still match
     const existingPicMap = new Map<string, string>();
     selectedList?.words.forEach((w) => {
       if (w.pic) existingPicMap.set(w.en.toLowerCase(), w.pic);
@@ -158,7 +167,7 @@ export const WordListsScreen: React.FC<WordListsScreenProps> = ({
       const imported = parseImportedWordListsJson(text);
       onImportLists(imported);
       selectList(imported[0]);
-      showToast(`成功导入 ${imported.length} 份词表！`);
+      showToast(`成功导入 ${imported.length} 份词表`);
     } catch (err) {
       showToast(err instanceof Error ? err.message : '导入失败');
     } finally {
@@ -177,33 +186,35 @@ export const WordListsScreen: React.FC<WordListsScreenProps> = ({
       <div className="page-topbar">
         <div className="page-title-group">
           <span className="page-step-badge">WORD LISTS</span>
-          <h2 className="page-title">词表管理与自定义导入</h2>
+          <h2 className="page-title">词表管理</h2>
         </div>
 
-        <div style={{ display: 'flex', gap: 12 }}>
+        <div style={{ display: 'flex', gap: 10 }}>
           <button
             type="button"
             className="btn-primary"
-            style={{ padding: '12px 24px', fontSize: 20 }}
+            style={{ padding: '10px 22px', fontSize: 18 }}
             onClick={handleStartNew}
           >
-            ＋ 新建词表
+            <span>+ 新建词表</span>
           </button>
           <button
             type="button"
             className="btn-secondary"
-            style={{ padding: '12px 22px', fontSize: 19 }}
+            style={{ padding: '10px 18px', fontSize: 17 }}
             onClick={handleExportAll}
           >
-            ⬇️ 导出 JSON
+            <IconDownload size={17} />
+            <span>导出 JSON</span>
           </button>
           <button
             type="button"
             className="btn-secondary"
-            style={{ padding: '12px 22px', fontSize: 19 }}
+            style={{ padding: '10px 18px', fontSize: 17 }}
             onClick={() => fileInputRef.current?.click()}
           >
-            ⬆️ 导入 JSON
+            <IconUpload size={17} />
+            <span>导入 JSON</span>
           </button>
           <input
             ref={fileInputRef}
@@ -216,15 +227,14 @@ export const WordListsScreen: React.FC<WordListsScreenProps> = ({
       </div>
 
       <div className="lists-layout">
-        {/* Left List Column */}
         <div className="glass-panel lists-sidebar">
-          <div className="filter-row" style={{ marginBottom: 14 }}>
+          <div className="filter-row" style={{ marginBottom: 12 }}>
             {(['全部', '小学', '初中', '高中', '我的'] as const).map((g) => (
               <button
                 key={g}
                 type="button"
                 className={`chip-btn ${filter === g ? 'active' : ''}`}
-                style={{ padding: '7px 14px', fontSize: 17 }}
+                style={{ padding: '6px 13px', fontSize: 16 }}
                 onClick={() => setFilter(g)}
               >
                 {g}
@@ -249,7 +259,7 @@ export const WordListsScreen: React.FC<WordListsScreenProps> = ({
                 <div className="wordlist-card-meta">
                   <span>{list.words.length} 词</span>
                   {listHasAllPictures(list) ? (
-                    <span className="pic-badge">🖼️ 全配图</span>
+                    <span className="pic-badge">全配图</span>
                   ) : (
                     <span>{list.unit}</span>
                   )}
@@ -259,7 +269,6 @@ export const WordListsScreen: React.FC<WordListsScreenProps> = ({
           </div>
         </div>
 
-        {/* Right Editor Column */}
         <div className="glass-panel lists-editor">
           {isReadOnly && (
             <div
@@ -267,28 +276,32 @@ export const WordListsScreen: React.FC<WordListsScreenProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                padding: '12px 18px',
-                borderRadius: 14,
-                background: 'rgba(255, 210, 63, 0.14)',
-                border: '1px solid rgba(255, 210, 63, 0.4)',
-                fontSize: 18,
+                padding: '10px 16px',
+                borderRadius: 8,
+                background: 'rgba(255, 210, 63, 0.1)',
+                border: '1px solid rgba(255, 210, 63, 0.35)',
+                fontSize: 16,
               }}
             >
-              <span>🔒 内置词表受保护不能直接修改，可一键复制一份再自由编辑。</span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                <IconLock size={17} />
+                <span>内置词表受保护不能直接修改，可复制一份自由编辑。</span>
+              </span>
               <button
                 type="button"
                 className="btn-primary"
-                style={{ padding: '8px 20px', fontSize: 17 }}
+                style={{ padding: '7px 16px', fontSize: 16 }}
                 onClick={handleCloneBuiltin}
               >
-                📋 复制一份来改
+                <IconCopy size={16} />
+                <span>复制一份来改</span>
               </button>
             </div>
           )}
 
           <div className="editor-form-row">
             <div>
-              <div style={{ fontSize: 15, color: 'var(--text-2)', marginBottom: 6 }}>
+              <div style={{ fontSize: 14, color: 'var(--text-2)', marginBottom: 5 }}>
                 词表名称
               </div>
               <input
@@ -301,7 +314,7 @@ export const WordListsScreen: React.FC<WordListsScreenProps> = ({
             </div>
 
             <div>
-              <div style={{ fontSize: 15, color: 'var(--text-2)', marginBottom: 6 }}>
+              <div style={{ fontSize: 14, color: 'var(--text-2)', marginBottom: 5 }}>
                 学段标签
               </div>
               <select
@@ -312,7 +325,7 @@ export const WordListsScreen: React.FC<WordListsScreenProps> = ({
                 onChange={(e) => setEditGrade(e.target.value as GradeLevel)}
               >
                 {GRADES.map((g) => (
-                  <option key={g} value={g} style={{ background: '#0c1330' }}>
+                  <option key={g} value={g} style={{ background: '#09112b' }}>
                     {g}
                   </option>
                 ))}
@@ -320,7 +333,7 @@ export const WordListsScreen: React.FC<WordListsScreenProps> = ({
             </div>
 
             <div>
-              <div style={{ fontSize: 15, color: 'var(--text-2)', marginBottom: 6 }}>
+              <div style={{ fontSize: 14, color: 'var(--text-2)', marginBottom: 5 }}>
                 单元备注
               </div>
               <input
@@ -335,8 +348,8 @@ export const WordListsScreen: React.FC<WordListsScreenProps> = ({
 
           <div className="editor-split">
             <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-              <div style={{ fontSize: 16, color: 'var(--text-1)', marginBottom: 8 }}>
-                批量粘贴单词（支持 Excel 两列直接复制、逗号、冒号或空格分隔，一行一词）
+              <div style={{ fontSize: 15, color: 'var(--text-1)', marginBottom: 7 }}>
+                批量粘贴（支持 Excel 两列、逗号、冒号或空格分隔，一行一词）
               </div>
               <textarea
                 className="bulk-textarea"
@@ -348,14 +361,14 @@ export const WordListsScreen: React.FC<WordListsScreenProps> = ({
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-              <div style={{ fontSize: 16, color: 'var(--text-1)', marginBottom: 8 }}>
-                实时解析预览（已识别 {parsedWords.length} 词，点击 🔊 试听）
+              <div style={{ fontSize: 15, color: 'var(--text-1)', marginBottom: 7 }}>
+                实时解析预览（已识别 {parsedWords.length} 词）
               </div>
               <div className="preview-table-wrap">
                 {parsedWords.map((w, idx) => (
                   <div key={`${w.en}-${idx}`} className="preview-word-row">
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <span style={{ color: 'var(--text-2)', width: 32 }}>
+                      <span style={{ color: 'var(--text-2)', width: 30 }}>
                         {idx + 1}.
                       </span>
                       {w.pic && (
@@ -363,8 +376,8 @@ export const WordListsScreen: React.FC<WordListsScreenProps> = ({
                           src={w.pic}
                           alt={w.en}
                           style={{
-                            width: 34,
-                            height: 34,
+                            width: 32,
+                            height: 32,
                             borderRadius: 6,
                             background: '#fff',
                             objectFit: 'contain',
@@ -373,14 +386,15 @@ export const WordListsScreen: React.FC<WordListsScreenProps> = ({
                       )}
                       <strong style={{ color: '#fff' }}>{w.en}</strong>
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                       <span style={{ color: '#93c5fd' }}>{w.zh}</span>
                       <button
                         type="button"
                         className="spelling-mini-btn"
+                        aria-label={`朗读 ${w.en}`}
                         onClick={() => audioEngine.speakWord(w.en)}
                       >
-                        🔊
+                        <IconVolumeOn size={15} />
                       </button>
                     </div>
                   </div>
@@ -390,28 +404,30 @@ export const WordListsScreen: React.FC<WordListsScreenProps> = ({
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: 18, color: '#86efac', fontWeight: 700 }}>
+            <span style={{ fontSize: 17, color: '#86efac', fontWeight: 700 }}>
               {toast}
             </span>
             {!isReadOnly && (
-              <div style={{ display: 'flex', gap: 14 }}>
+              <div style={{ display: 'flex', gap: 12 }}>
                 {!isCreating && (
                   <button
                     type="button"
                     className="btn-danger"
-                    style={{ padding: '12px 26px', fontSize: 20 }}
+                    style={{ padding: '10px 22px', fontSize: 18 }}
                     onClick={handleDelete}
                   >
-                    🗑️ 删除词表
+                    <IconTrash size={17} />
+                    <span>删除</span>
                   </button>
                 )}
                 <button
                   type="button"
                   className="btn-primary"
-                  style={{ padding: '12px 36px', fontSize: 22 }}
+                  style={{ padding: '10px 30px', fontSize: 19 }}
                   onClick={handleSave}
                 >
-                  💾 保存词表
+                  <IconCheck size={18} />
+                  <span>保存词表</span>
                 </button>
               </div>
             )}
@@ -423,13 +439,14 @@ export const WordListsScreen: React.FC<WordListsScreenProps> = ({
         <button
           type="button"
           className="btn-secondary"
-          style={{ padding: '16px 40px', fontSize: 24 }}
+          style={{ padding: '14px 34px', fontSize: 21 }}
           onClick={() => {
             audioEngine.playClick();
             onBack();
           }}
         >
-          ← 返回
+          <IconBack size={20} />
+          <span>返回</span>
         </button>
       </div>
     </div>

@@ -10,6 +10,7 @@ import type {
 import { listHasAllPictures, listHasAnyPictures } from '../data/wordLists';
 import { audioEngine } from '../engine/audioEngine';
 import { PlayModeSelector } from '../components/PlayModeSelector';
+import { IconBack, IconBook, IconVolumeOff, IconVolumeOn } from '../components/Icons';
 
 interface SetupScreenProps {
   config: MatchConfig;
@@ -28,10 +29,10 @@ const GRADE_FILTERS: Array<'全部' | GradeLevel | '我的'> = [
   '我的',
 ];
 
-const MATCH_LENGTHS: Array<{ id: MatchLength; label: string; hp: number }> = [
-  { id: 'short', label: '短局 (1200血)', hp: 1200 },
-  { id: 'standard', label: '标准 (2000血)', hp: 2000 },
-  { id: 'long', label: '长局 (3000血)', hp: 3000 },
+const MATCH_LENGTHS: Array<{ id: MatchLength; label: string }> = [
+  { id: 'short', label: '短局 (1200血)' },
+  { id: 'standard', label: '标准 (2000血)' },
+  { id: 'long', label: '长局 (3000血)' },
 ];
 
 const TIME_OPTIONS = [5, 8, 10, 15, 0];
@@ -74,25 +75,25 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
       <div className="page-topbar">
         <div className="page-title-group">
           <span className="page-step-badge">STEP 1 · 备战</span>
-          <h2 className="page-title">选择词表与对战规则</h2>
+          <h2 className="page-title">选词表与规则</h2>
         </div>
       </div>
 
       <div className="setup-grid">
-        {/* Left: Word List Picker */}
         <div className="glass-panel setup-col">
           <div className="setup-col-head">
-            <h3 className="setup-col-title">📖 选词表 ({filteredLists.length})</h3>
+            <h3 className="setup-col-title">词表 ({filteredLists.length})</h3>
             <button
               type="button"
               className="btn-secondary"
-              style={{ padding: '10px 20px', fontSize: 18 }}
+              style={{ padding: '8px 18px', fontSize: 16 }}
               onClick={() => {
                 audioEngine.playClick();
                 onManageLists();
               }}
             >
-              ⚙️ 管理词表 / 导入
+              <IconBook size={17} />
+              <span>管理词表</span>
             </button>
           </div>
 
@@ -102,6 +103,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                 key={g}
                 type="button"
                 className={`chip-btn ${filter === g ? 'active' : ''}`}
+                style={{ padding: '7px 16px', fontSize: 16 }}
                 onClick={() => {
                   audioEngine.playClick();
                   setFilter(g);
@@ -126,13 +128,13 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                   <div className="wordlist-card-top">
                     <span className="wordlist-card-name">{list.name}</span>
                     <span className="grade-tag">
-                      {list.builtin ? list.grade : '自定义'}
+                      {list.builtin ? list.grade : '我的'}
                     </span>
                   </div>
                   <div className="wordlist-card-meta">
                     <span>{list.words.length} 词</span>
                     {isAllPic ? (
-                      <span className="pic-badge">🖼️ 全配图</span>
+                      <span className="pic-badge">全配图</span>
                     ) : (
                       <span>{list.unit}</span>
                     )}
@@ -141,17 +143,16 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
               );
             })}
             {filteredLists.length === 0 && (
-              <div style={{ color: 'var(--text-2)', padding: 24, fontSize: 18 }}>
-                还没有自定义词表，点击右上角「管理词表」新建或粘贴导入。
+              <div style={{ color: 'var(--text-2)', padding: 20, fontSize: 17 }}>
+                暂无自定义词表，点击右上角「管理词表」新建或导入。
               </div>
             )}
           </div>
         </div>
 
-        {/* Right: Match Rules */}
         <div className="glass-panel setup-col">
           <div className="setup-col-head">
-            <h3 className="setup-col-title">⚔️ 对战规则配置</h3>
+            <h3 className="setup-col-title">对战配置</h3>
           </div>
 
           <PlayModeSelector
@@ -163,7 +164,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
           />
 
           <div className="option-group">
-            <div className="option-label">对局长度（初始血量）</div>
+            <div className="option-label">对局长度</div>
             <div className="option-row">
               {MATCH_LENGTHS.map((len) => (
                 <button
@@ -182,7 +183,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
           </div>
 
           <div className="option-group">
-            <div className="option-label">每题限时</div>
+            <div className="option-label">每题时间</div>
             <div className="option-row">
               {TIME_OPTIONS.map((sec) => (
                 <button
@@ -205,8 +206,8 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
             <div className="option-row">
               {(
                 [
-                  { id: 'faction', label: '✨ 五大流派专属大招' },
-                  { id: 'fair', label: '⚖️ 经典公平 (统一 300 伤)' },
+                  { id: 'faction', label: '流派专属大招' },
+                  { id: 'fair', label: '经典公平 (统一 300 伤)' },
                 ] as Array<{ id: SkillMode; label: string }>
               ).map((sm) => (
                 <button
@@ -224,13 +225,13 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
             </div>
             <div className="option-hint">
               {config.skillMode === 'faction'
-                ? '炙阳高爆340 · 极寒冰冻1.5s · 疾电返能保连 · 星机补盾 · 青灵回血120'
-                : '所有英雄大招统一造成 300 伤害，100% 纯拼词汇量与手速'}
+                ? '炙阳 340 伤 · 极寒冰冻 1.5s · 疾电返能保连 · 星机补盾 · 青灵回血 120'
+                : '全英雄统一 300 伤大招，纯拼词汇量与手速'}
             </div>
           </div>
 
           <div className="option-group" style={{ marginBottom: 0 }}>
-            <div className="option-label">答完朗读单词 (TTS)</div>
+            <div className="option-label">读单词</div>
             <div className="option-row">
               <button
                 type="button"
@@ -241,7 +242,8 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                   audioEngine.speakWord('ready');
                 }}
               >
-                🔊 开启朗读
+                <IconVolumeOn size={17} />
+                <span>开启朗读</span>
               </button>
               <button
                 type="button"
@@ -251,12 +253,13 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                   onChangeConfig({ ttsEnabled: false });
                 }}
               >
-                🔇 关闭朗读
+                <IconVolumeOff size={17} />
+                <span>关闭</span>
               </button>
             </div>
             {config.ttsEnabled && !hasVoice && (
               <div className="option-hint" style={{ color: '#fca5a5' }}>
-                ⚠️ 当前浏览器未检测到本地英文语音包，将尝试系统默认朗读。
+                当前浏览器未检测到本地英文语音包，将回退系统默认语音。
               </div>
             )}
           </div>
@@ -267,25 +270,26 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
         <button
           type="button"
           className="btn-secondary"
-          style={{ padding: '16px 40px', fontSize: 24 }}
+          style={{ padding: '14px 34px', fontSize: 21 }}
           onClick={() => {
             audioEngine.playClick();
             onBack();
           }}
         >
-          ← 返回主页
+          <IconBack size={20} />
+          <span>返回</span>
         </button>
 
         <button
           type="button"
           className="btn-primary"
-          style={{ padding: '18px 56px', fontSize: 28 }}
+          style={{ padding: '16px 52px', fontSize: 25 }}
           onClick={() => {
             audioEngine.playClick();
             onNextToHeroes();
           }}
         >
-          下一步 · 选英雄 →
+          <span>选英雄 →</span>
         </button>
       </div>
     </div>

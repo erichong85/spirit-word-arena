@@ -4,6 +4,14 @@ import { HEROES, getHeroById } from '../data/heroes';
 import type { AiTierId, FactionId, MatchConfig, SaveData } from '../data/types';
 import { AI_TIERS } from '../engine/aiController';
 import { audioEngine } from '../engine/audioEngine';
+import {
+  IconBack,
+  IconBot,
+  IconRefresh,
+  IconShuffle,
+  IconSwords,
+  IconUsers,
+} from '../components/Icons';
 
 interface HeroSelectScreenProps {
   config: MatchConfig;
@@ -63,7 +71,7 @@ export const HeroSelectScreen: React.FC<HeroSelectScreenProps> = ({
                 style={{ borderColor: f.primaryColor }}
               />
               <span className="hero-tile-name">{hero.nameZh}</span>
-              <span style={{ fontSize: 13, color: f.secondaryColor }}>
+              <span style={{ fontSize: 12, color: f.secondaryColor }}>
                 {f.nameZh}
               </span>
             </button>
@@ -90,7 +98,8 @@ export const HeroSelectScreen: React.FC<HeroSelectScreenProps> = ({
               onChangeConfig({ opponentMode: 'pvp' });
             }}
           >
-            👥 同学双人同屏
+            <IconUsers size={19} />
+            <span>同学</span>
           </button>
           <button
             type="button"
@@ -100,13 +109,13 @@ export const HeroSelectScreen: React.FC<HeroSelectScreenProps> = ({
               onChangeConfig({ opponentMode: 'ai' });
             }}
           >
-            🤖 挑战电脑 AI
+            <IconBot size={19} />
+            <span>电脑</span>
           </button>
         </div>
       </div>
 
       <div className="hero-select-split">
-        {/* P1 Side */}
         <div className="glass-panel hero-side-panel p1">
           <div className="hero-preview-row">
             <img
@@ -117,7 +126,7 @@ export const HeroSelectScreen: React.FC<HeroSelectScreenProps> = ({
             <div className="hero-preview-info">
               <span
                 className="hero-side-tag"
-                style={{ background: 'rgba(255, 90, 54, 0.25)', color: '#ff8a6b' }}
+                style={{ background: 'rgba(255, 90, 54, 0.22)', color: '#ff8a6b' }}
               >
                 P1 · {p1Faction.nameZh}
               </span>
@@ -134,10 +143,10 @@ export const HeroSelectScreen: React.FC<HeroSelectScreenProps> = ({
                 style={{ borderLeftColor: p1Faction.primaryColor }}
               >
                 <strong>大招 · {p1Hero.superZh}</strong>
-                <div style={{ fontSize: 14, color: 'var(--text-2)', marginTop: 3 }}>
+                <div style={{ fontSize: 13, color: 'var(--text-2)', marginTop: 3 }}>
                   {config.skillMode === 'faction'
                     ? p1Faction.ultimateSummary
-                    : '公平赛模式：造成 300 伤害'}
+                    : '公平模式：造成 300 伤害'}
                 </div>
               </div>
             </div>
@@ -149,7 +158,7 @@ export const HeroSelectScreen: React.FC<HeroSelectScreenProps> = ({
               className={`faction-tab ${p1FactionFilter === 'all' ? 'active' : ''}`}
               onClick={() => setP1FactionFilter('all')}
             >
-              全部 (15)
+              全部
             </button>
             {FACTION_ORDER.map((fid) => (
               <button
@@ -175,7 +184,7 @@ export const HeroSelectScreen: React.FC<HeroSelectScreenProps> = ({
           <div className="hero-input-row">
             <input
               className="name-input"
-              placeholder="P1 玩家名字（可不填）"
+              placeholder="P1 名字（可不填）"
               maxLength={12}
               value={config.p1Name}
               onChange={(e) => onChangeConfig({ p1Name: e.target.value })}
@@ -183,15 +192,15 @@ export const HeroSelectScreen: React.FC<HeroSelectScreenProps> = ({
             <button
               type="button"
               className="btn-secondary"
-              style={{ padding: '0 24px', fontSize: 19 }}
+              style={{ padding: '0 22px', fontSize: 18 }}
               onClick={() => randomHero(0)}
             >
-              🎲 随机
+              <IconShuffle size={18} />
+              <span>随机</span>
             </button>
           </div>
         </div>
 
-        {/* P2 Side (PvP or AI) */}
         <div className="glass-panel hero-side-panel p2">
           <div className="hero-preview-row">
             <img
@@ -203,9 +212,9 @@ export const HeroSelectScreen: React.FC<HeroSelectScreenProps> = ({
             <div className="hero-preview-info">
               <span
                 className="hero-side-tag"
-                style={{ background: 'rgba(47, 200, 255, 0.25)', color: '#7dd3fc' }}
+                style={{ background: 'rgba(47, 200, 255, 0.22)', color: '#7dd3fc' }}
               >
-                {config.opponentMode === 'ai' ? 'AI 对手' : 'P2'} · {p2Faction.nameZh}
+                {config.opponentMode === 'ai' ? 'AI' : 'P2'} · {p2Faction.nameZh}
               </span>
               <div className="hero-name-line">
                 <span className="hero-name-zh">{p2Hero.nameZh}</span>
@@ -220,10 +229,10 @@ export const HeroSelectScreen: React.FC<HeroSelectScreenProps> = ({
                 style={{ borderLeftColor: p2Faction.primaryColor }}
               >
                 <strong>大招 · {p2Hero.superZh}</strong>
-                <div style={{ fontSize: 14, color: 'var(--text-2)', marginTop: 3 }}>
+                <div style={{ fontSize: 13, color: 'var(--text-2)', marginTop: 3 }}>
                   {config.skillMode === 'faction'
                     ? p2Faction.ultimateSummary
-                    : '公平赛模式：造成 300 伤害'}
+                    : '公平模式：造成 300 伤害'}
                 </div>
               </div>
             </div>
@@ -237,7 +246,7 @@ export const HeroSelectScreen: React.FC<HeroSelectScreenProps> = ({
                   className={`faction-tab ${p2FactionFilter === 'all' ? 'active' : ''}`}
                   onClick={() => setP2FactionFilter('all')}
                 >
-                  全部 (15)
+                  全部
                 </button>
                 {FACTION_ORDER.map((fid) => (
                   <button
@@ -263,7 +272,7 @@ export const HeroSelectScreen: React.FC<HeroSelectScreenProps> = ({
               <div className="hero-input-row">
                 <input
                   className="name-input"
-                  placeholder="P2 玩家名字（可不填）"
+                  placeholder="P2 名字（可不填）"
                   maxLength={12}
                   value={config.p2Name}
                   onChange={(e) => onChangeConfig({ p2Name: e.target.value })}
@@ -271,10 +280,11 @@ export const HeroSelectScreen: React.FC<HeroSelectScreenProps> = ({
                 <button
                   type="button"
                   className="btn-secondary"
-                  style={{ padding: '0 24px', fontSize: 19 }}
+                  style={{ padding: '0 22px', fontSize: 18 }}
                   onClick={() => randomHero(1)}
                 >
-                  🎲 随机
+                  <IconShuffle size={18} />
+                  <span>随机</span>
                 </button>
               </div>
             </>
@@ -288,14 +298,15 @@ export const HeroSelectScreen: React.FC<HeroSelectScreenProps> = ({
                   marginBottom: 10,
                 }}
               >
-                <span style={{ fontSize: 22, fontWeight: 800 }}>选择电脑难度</span>
+                <span style={{ fontSize: 20, fontWeight: 800 }}>电脑难度</span>
                 <button
                   type="button"
                   className="btn-secondary"
-                  style={{ padding: '8px 20px', fontSize: 17 }}
+                  style={{ padding: '7px 16px', fontSize: 16 }}
                   onClick={() => randomHero(1)}
                 >
-                  🔄 换一个对手幻灵
+                  <IconRefresh size={16} />
+                  <span>换一个</span>
                 </button>
               </div>
 
@@ -320,17 +331,17 @@ export const HeroSelectScreen: React.FC<HeroSelectScreenProps> = ({
                           alignItems: 'center',
                         }}
                       >
-                        <strong style={{ fontSize: 24 }}>{tier.nameZh}</strong>
+                        <strong style={{ fontSize: 22 }}>{tier.nameZh}</strong>
                         <span
                           style={{
-                            fontSize: 15,
+                            fontSize: 14,
                             color: played ? '#ffd23f' : 'var(--text-2)',
                           }}
                         >
                           {played ? `胜 ${rec.wins} · 负 ${rec.losses}` : '还没打过'}
                         </span>
                       </div>
-                      <div style={{ fontSize: 16, color: 'var(--text-2)', marginTop: 6 }}>
+                      <div style={{ fontSize: 15, color: 'var(--text-2)', marginTop: 5 }}>
                         {tier.subtitle}
                       </div>
                     </button>
@@ -346,25 +357,27 @@ export const HeroSelectScreen: React.FC<HeroSelectScreenProps> = ({
         <button
           type="button"
           className="btn-secondary"
-          style={{ padding: '16px 40px', fontSize: 24 }}
+          style={{ padding: '14px 34px', fontSize: 21 }}
           onClick={() => {
             audioEngine.playClick();
             onBack();
           }}
         >
-          ← 返回备战
+          <IconBack size={20} />
+          <span>返回备战</span>
         </button>
 
         <button
           type="button"
           className="btn-primary"
-          style={{ padding: '18px 72px', fontSize: 32, letterSpacing: 4 }}
+          style={{ padding: '16px 64px', fontSize: 28, letterSpacing: 4 }}
           onClick={() => {
             audioEngine.playClick();
             onStartBattle();
           }}
         >
-          ⚔️ 开 战！
+          <IconSwords size={26} />
+          <span>开战</span>
         </button>
       </div>
     </div>

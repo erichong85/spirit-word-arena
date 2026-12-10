@@ -1,4 +1,4 @@
-# 幻灵单词擂台 · SPIRIT WORD ARENA
+# 奇迹单词擂台 · SPIRIT WORD ARENA
 
 纯前端、零后端、离线可玩的双人同屏 & 单人闯关英语单词格斗游戏。
 

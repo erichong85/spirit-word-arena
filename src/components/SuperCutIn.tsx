@@ -16,7 +16,16 @@ export const SuperCutIn: React.FC<SuperCutInProps> = ({ heroId, side }) => {
       <div
         className="super-cutin-band"
         style={{
-          background: `linear-gradient(105deg, rgba(6,10,28,0.96) 0%, ${faction.primaryColor}dd 48%, rgba(6,10,28,0.96) 100%)`,
+          background: `
+            repeating-linear-gradient(
+              -14deg,
+              rgba(255,255,255,0.09) 0px,
+              rgba(255,255,255,0.09) 4px,
+              transparent 4px,
+              transparent 22px
+            ),
+            linear-gradient(105deg, rgba(5,8,20,0.97) 0%, ${faction.primaryColor}e6 46%, rgba(5,8,20,0.97) 100%)
+          `,
           flexDirection: side === 0 ? 'row' : 'row-reverse',
         }}
       >
@@ -24,9 +33,17 @@ export const SuperCutIn: React.FC<SuperCutInProps> = ({ heroId, side }) => {
           className="super-cutin-art"
           src={hero.card}
           alt={hero.nameZh}
-          style={side === 1 ? { transform: 'scaleX(-1)' } : undefined}
+          style={{
+            transform: side === 1 ? 'scaleX(-1)' : undefined,
+            filter: `drop-shadow(0 0 28px ${faction.secondaryColor}) drop-shadow(0 18px 34px rgba(0,0,0,0.9))`,
+          }}
         />
-        <div style={{ textAlign: side === 0 ? 'left' : 'right' }}>
+        <div
+          style={{
+            textAlign: side === 0 ? 'left' : 'right',
+            animation: 'cutInTitleSlam 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+          }}
+        >
           <div className="super-cutin-sub">
             {faction.nameEn} · {hero.superEn}
           </div>

@@ -24,6 +24,13 @@ import { FxCanvasController } from '../engine/fxCanvas';
 import { PlayerQuestionDeck } from '../engine/questionGenerator';
 import { QuizPanel } from '../components/QuizPanel';
 import { SuperCutIn } from '../components/SuperCutIn';
+import {
+  IconHome,
+  IconPause,
+  IconRefresh,
+  IconSnowflake,
+  IconVolumeOn,
+} from '../components/Icons';
 
 interface BattleScreenProps {
   config: MatchConfig;
@@ -106,7 +113,8 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
     battle.players[1].hp,
   ]);
   const [fighterAnim, setFighterAnim] = useState<[string, string]>(['', '']);
-  const [shaking, setShaking] = useState(false);
+  const [afterimage, setAfterimage] = useState<[number, number]>([0, 0]);
+  const [shakeMode, setShakeMode] = useState<'none' | 'light' | 'heavy'>('none');
   const [cutIn, setCutIn] = useState<{ heroId: string; side: 0 | 1 } | null>(null);
   const [callouts, setCallouts] = useState<FloatingCallout[]>([]);
   const calloutSeq = useRef(0);
@@ -115,7 +123,6 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fxRef = useRef<FxCanvasController | null>(null);
 
-  // Start BGM & FX Canvas
   useEffect(() => {
     audioEngine.startBgm('battle');
     if (canvasRef.current) {
@@ -129,7 +136,6 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
     };
   }, []);
 
-  // Trailing HP damage bar delay
   useEffect(() => {
     const t = setTimeout(() => {
       setTrailHp([battle.players[0].hp, battle.players[1].hp]);
@@ -163,16 +169,34 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
     }, 380);
   }, []);
 
-  const triggerShake = useCallback(() => {
-    setShaking(true);
-    setTimeout(() => setShaking(false), 320);
+  const triggerShake = useCallback((heavy = false) => {
+    setShakeMode(heavy ? 'heavy' : 'light');
+    setTimeout(() => setShakeMode('none'), heavy ? 490 : 330);
+  }, []);
+
+  const triggerAfterimage = useCallback((side: 0 | 1) => {
+    const id = Date.now();
+    setAfterimage((prev) => {
+      const next: [number, number] = [...prev];
+      next[side] = id;
+      return next;
+    });
+    setTimeout(() => {
+      setAfterimage((prev) => {
+        const next: [number, number] = [...prev];
+        if (next[side] === id) next[side] = 0;
+        return next;
+      });
+    }, 390);
   }, []);
 
   const processEvents = useCallback(
     (events: BattleEvent[], nextState: BattleState) => {
       for (const ev of events) {
         if (ev.type === 'hit') {
-          audioEngine.playHit(ev.combo ?? 1);
+          const combo = ev.combo ?? 1;
+          audioEngine.playHit(combo);
+          triggerAfterimage(ev.actor);
           triggerFighterAnim(
             ev.actor,
             ev.actor === 0 ? 'anim-dash-right' : 'anim-dash-left',
@@ -182,13 +206,13 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
             ev.target === 0 ? 'anim-hit-left' : 'anim-hit-right',
           );
           if (ev.faction) {
-            fxRef.current?.spawnAttack(ev.actor, ev.faction, false);
+            fxRef.current?.spawnAttack(ev.actor, ev.faction, false, combo);
           }
-          pushCallout(ev.target, `-${ev.amount}`, '#ff5a36');
-          if ((ev.combo ?? 0) >= 3) {
-            pushCallout(ev.actor, `${ev.combo}连击!`, '#ffd23f');
+          pushCallout(ev.target, `-${ev.amount}`, combo >= 3 ? '#ffd23f' : '#ff5a36');
+          if (combo >= 3) {
+            pushCallout(ev.actor, `${combo}连击!`, '#ffd23f');
           }
-          triggerShake();
+          triggerShake(combo >= 3);
         } else if (ev.type === 'miss') {
           audioEngine.playMiss();
           pushCallout(ev.actor, 'MISS', '#ff4757');
@@ -198,12 +222,13 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
           }
         } else if (ev.type === 'guard') {
           audioEngine.playGuard();
-          pushCallout(ev.target, '🛡️ 护盾锁血!', '#a78bff');
+          pushCallout(ev.target, '护盾锁血!', '#a78bff');
         } else if (ev.type === 'super' && ev.heroId && ev.faction) {
           audioEngine.playSuper();
           setCutIn({ heroId: ev.heroId, side: ev.actor });
           setTimeout(() => setCutIn(null), 1150);
-          fxRef.current?.spawnAttack(ev.actor, ev.faction, true);
+          triggerAfterimage(ev.actor);
+          fxRef.current?.spawnAttack(ev.actor, ev.faction, true, 5);
           triggerFighterAnim(
             ev.actor,
             ev.actor === 0 ? 'anim-dash-right' : 'anim-dash-left',
@@ -212,28 +237,33 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
             ev.target,
             ev.target === 0 ? 'anim-hit-left' : 'anim-hit-right',
           );
-          pushCallout(ev.target, `大招 -${ev.amount}!`, '#ffd23f');
-          triggerShake();
+          pushCallout(ev.target, `-${ev.amount}`, '#ffd23f');
+          triggerShake(true);
         } else if (ev.type === 'freeze') {
           audioEngine.playFreeze();
           fxRef.current?.spawnFreeze(ev.target);
-          pushCallout(ev.target, '❄️ 冰冻!', '#2fc8ff');
+          pushCallout(ev.target, 'FREEZE!', '#2fc8ff');
         } else if (ev.type === 'heal') {
           audioEngine.playHeal();
           fxRef.current?.spawnHeal(ev.target);
-          pushCallout(ev.target, `+${ev.amount} HP`, '#4cd964');
+          pushCallout(ev.target, `+${ev.amount}`, '#4cd964');
         } else if (ev.type === 'shield_up') {
           audioEngine.playGuard();
-          pushCallout(ev.target, '🛡️ +1 护盾', '#a78bff');
+          pushCallout(ev.target, '+1 护盾', '#a78bff');
         } else if (ev.type === 'energy_refund') {
-          pushCallout(ev.target, '⚡ 返能+1', '#ffd23f');
+          pushCallout(ev.target, '+1 能量', '#ffd23f');
         } else if (ev.type === 'ko') {
           audioEngine.playKo();
           pushCallout(ev.target, 'K.O.!', '#ffd23f');
+          triggerShake(true);
         }
       }
 
-      if (nextState.status === 'finished' && nextState.winner !== null && !finishedReportedRef.current) {
+      if (
+        nextState.status === 'finished' &&
+        nextState.winner !== null &&
+        !finishedReportedRef.current
+      ) {
         finishedReportedRef.current = true;
         const p1 = nextState.players[0];
         const p2 = nextState.players[1];
@@ -257,6 +287,7 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
       config.campaignStage,
       onMatchFinished,
       pushCallout,
+      triggerAfterimage,
       triggerFighterAnim,
       triggerShake,
     ],
@@ -360,7 +391,6 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
     [processEvents],
   );
 
-  // Per-question countdown & freeze clock tick (100ms)
   useEffect(() => {
     const id = window.setInterval(() => {
       const cur = battleRef.current;
@@ -386,13 +416,11 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
     return () => clearInterval(id);
   }, [config.timeLimitSec, handleAnswer]);
 
-  // AI Opponent Loop (for 1P vs AI & 50-Stage Campaign)
   useEffect(() => {
     if (!battle.players[1].isAi || battle.status !== 'running') return;
 
     const aiCfg = campaignInfo ?? AI_TIER_MAP[config.aiTier];
 
-    // If AI has full energy, fire Super after short delay
     if (battle.players[1].energy >= battle.players[1].maxEnergy) {
       const frozenRemain = Math.max(0, battle.players[1].frozenUntil - Date.now());
       const t = window.setTimeout(() => {
@@ -425,7 +453,6 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
     questions[1].uid,
   ]);
 
-  // Keyboard shortcuts for 4-choice (P1: A/S/D/F, P2: J/K/L/;) & Supers (Space / Enter)
   useEffect(() => {
     const p1Keys = ['a', 's', 'd', 'f'];
     const p2Keys = ['j', 'k', 'l', ';'];
@@ -457,7 +484,6 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
         return;
       }
 
-      // 4-choice bindings (skip if that side is on spelling mode)
       const q0 = questionsRef.current[0];
       const p1Idx = p1Keys.indexOf(k);
       if (p1Idx >= 0 && q0.kind !== 'spelling' && q0.options?.[p1Idx]) {
@@ -516,11 +542,19 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
       : 0;
 
   return (
-    <div className={`battle-screen ${shaking ? 'anim-shake' : ''}`}>
+    <div
+      className={`battle-screen ${
+        shakeMode === 'heavy'
+          ? 'anim-heavy-impact'
+          : shakeMode === 'light'
+            ? 'anim-shake'
+            : ''
+      }`}
+    >
       <img
         className="battle-bg"
-        src="./assets/ui/arena.webp"
-        alt="幻灵武道馆擂台"
+        src="./assets/ui/arena.webp?v=2"
+        alt="巴黎埃菲尔铁塔夜景擂台"
       />
       <div className="battle-bg-overlay" />
       <canvas
@@ -532,7 +566,6 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
 
       {/* TOP HUD */}
       <div className="battle-hud">
-        {/* P1 HUD */}
         <div className="hud-player left">
           <div className="hud-avatar-wrap p1">
             <img className="hud-avatar" src={p1Hero.avatar} alt={p1Hero.nameZh} />
@@ -544,7 +577,7 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
                   P1
                 </span>
                 <span className="hud-name">{p1.name}</span>
-                <span style={{ fontSize: 16, color: p1Faction.secondaryColor }}>
+                <span style={{ fontSize: 15, color: p1Faction.secondaryColor }}>
                   {p1Hero.nameEn}
                 </span>
               </div>
@@ -570,9 +603,7 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
                     ◆
                   </span>
                 ))}
-                {p1.shields === 0 && (
-                  <span style={{ opacity: 0.35 }}>◇</span>
-                )}
+                {p1.shields === 0 && <span style={{ opacity: 0.35 }}>◇</span>}
               </span>
               <span className="energy-pips">
                 能量
@@ -592,7 +623,6 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
           </div>
         </div>
 
-        {/* Center VS + Pause */}
         <div className="hud-center">
           <div className="vs-hex">VS</div>
           <span className="hud-mode-tag">
@@ -602,6 +632,7 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
             type="button"
             className="pause-btn"
             title="暂停对战 (Esc)"
+            aria-label="暂停对战"
             onClick={() => {
               audioEngine.playClick();
               setBattle((prev) => ({
@@ -610,11 +641,10 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
               }));
             }}
           >
-            Ⅱ
+            <IconPause size={18} />
           </button>
         </div>
 
-        {/* P2 HUD */}
         <div className="hud-player right">
           <div className="hud-avatar-wrap p2">
             <img className="hud-avatar" src={p2Hero.avatar} alt={p2Hero.nameZh} />
@@ -626,7 +656,7 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
                   {p2.isAi ? 'AI' : 'P2'}
                 </span>
                 <span className="hud-name">{p2.name}</span>
-                <span style={{ fontSize: 16, color: p2Faction.secondaryColor }}>
+                <span style={{ fontSize: 15, color: p2Faction.secondaryColor }}>
                   {p2Hero.nameEn}
                 </span>
               </div>
@@ -652,9 +682,7 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
                     ◆
                   </span>
                 ))}
-                {p2.shields === 0 && (
-                  <span style={{ opacity: 0.35 }}>◇</span>
-                )}
+                {p2.shields === 0 && <span style={{ opacity: 0.35 }}>◇</span>}
               </span>
               <span className="energy-pips">
                 能量
@@ -677,30 +705,31 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
 
       {/* ARENA FIGHTERS */}
       <div className="arena-fighters">
-        {/* P1 Fighter */}
         <div className="fighter-slot">
           <div
             className="fighter-ring"
             style={{
               borderColor: p1Faction.primaryColor,
-              boxShadow: `0 0 38px ${p1Faction.glowColor}`,
+              boxShadow: `0 0 36px ${p1Faction.glowColor}`,
             }}
           />
           {p1FrozenMs > 0 && (
-            <div className="fighter-frozen-badge">❄️ 冰冻中</div>
+            <div className="fighter-frozen-badge">
+              <IconSnowflake size={18} />
+              <span>冰冻中</span>
+            </div>
           )}
-          <div
-            className={
-              p1.hp <= 0
-                ? 'anim-ko'
-                : fighterAnim[0] || 'anim-breathe'
-            }
-          >
+          {afterimage[0] > 0 && (
             <img
-              className="fighter-sprite"
+              key={afterimage[0]}
+              className="fighter-sprite fighter-afterimage right"
               src={p1Hero.idle}
-              alt={p1Hero.nameZh}
+              alt=""
+              style={{ filter: `drop-shadow(0 0 24px ${p1Faction.primaryColor}) brightness(1.8)` }}
             />
+          )}
+          <div className={p1.hp <= 0 ? 'anim-ko' : fighterAnim[0] || 'anim-breathe'}>
+            <img className="fighter-sprite" src={p1Hero.idle} alt={p1Hero.nameZh} />
           </div>
 
           {p1.energy >= p1.maxEnergy && battle.status === 'running' && (
@@ -720,35 +749,36 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
           {callouts
             .filter((c) => c.side === 0)
             .map((c) => (
-              <div
-                key={c.id}
-                className="float-text"
-                style={{ color: c.color }}
-              >
+              <div key={c.id} className="float-text" style={{ color: c.color }}>
                 {c.text}
               </div>
             ))}
         </div>
 
-        {/* P2 Fighter */}
         <div className="fighter-slot">
           <div
             className="fighter-ring"
             style={{
               borderColor: p2Faction.primaryColor,
-              boxShadow: `0 0 38px ${p2Faction.glowColor}`,
+              boxShadow: `0 0 36px ${p2Faction.glowColor}`,
             }}
           />
           {p2FrozenMs > 0 && (
-            <div className="fighter-frozen-badge">❄️ 冰冻中</div>
+            <div className="fighter-frozen-badge">
+              <IconSnowflake size={18} />
+              <span>冰冻中</span>
+            </div>
           )}
-          <div
-            className={
-              p2.hp <= 0
-                ? 'anim-ko'
-                : fighterAnim[1] || 'anim-breathe'
-            }
-          >
+          {afterimage[1] > 0 && (
+            <img
+              key={afterimage[1]}
+              className="fighter-sprite flip fighter-afterimage left"
+              src={p2Hero.idle}
+              alt=""
+              style={{ filter: `drop-shadow(0 0 24px ${p2Faction.primaryColor}) brightness(1.8)` }}
+            />
+          )}
+          <div className={p2.hp <= 0 ? 'anim-ko' : fighterAnim[1] || 'anim-breathe'}>
             <img
               className="fighter-sprite flip"
               src={p2Hero.idle}
@@ -775,11 +805,7 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
           {callouts
             .filter((c) => c.side === 1)
             .map((c) => (
-              <div
-                key={c.id}
-                className="float-text"
-                style={{ color: c.color }}
-              >
+              <div key={c.id} className="float-text" style={{ color: c.color }}>
                 {c.text}
               </div>
             ))}
@@ -822,49 +848,45 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
       </div>
 
       <div className="battle-rule-bar">
-        连对伤害 100 → 150 → 220 · 答错给对方回血 100 · 连对 3 题满能放大招（
-        {config.skillMode === 'faction' ? '流派专属特效已开启' : '经典公平 300 伤'}
-        ）· P1 键位 A/S/D/F + Space · P2 键位 J/K/L/; + Enter
+        连对伤害 100 → 150 → 220 · 答错给对方回血 100 · 连对 3 题攒满大招
       </div>
 
-      {/* SUPER CUT-IN OVERLAY */}
       {cutIn && <SuperCutIn heroId={cutIn.heroId} side={cutIn.side} />}
 
-      {/* PAUSE MODAL */}
       {battle.status === 'paused' && (
         <div className="modal-backdrop">
           <div className="glass-panel modal-card">
-            <div style={{ color: 'var(--gold)', fontSize: 18, fontWeight: 900 }}>
+            <div style={{ color: 'var(--gold)', fontSize: 16, fontWeight: 900, letterSpacing: 3 }}>
               BATTLE PAUSED
             </div>
-            <h2 style={{ fontSize: 44, margin: '8px 0 28px' }}>对战暂停</h2>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <h2 style={{ fontSize: 40, margin: '8px 0 26px' }}>对战暂停</h2>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <button
                 type="button"
                 className="btn-primary"
-                style={{ padding: '16px', fontSize: 24 }}
+                style={{ padding: '15px', fontSize: 22 }}
                 onClick={() => {
                   audioEngine.playClick();
                   setBattle((prev) => ({ ...prev, status: 'running' }));
                 }}
               >
-                ▶ 继续对战
+                继续对战
               </button>
               <button
                 type="button"
                 className="btn-secondary"
-                style={{ padding: '14px', fontSize: 22 }}
+                style={{ padding: '13px', fontSize: 20 }}
                 onClick={() => {
                   audioEngine.playClick();
                   onRematch();
                 }}
               >
-                ↺ 重新开始
+                重新开始
               </button>
               <button
                 type="button"
                 className="btn-danger"
-                style={{ padding: '14px', fontSize: 22 }}
+                style={{ padding: '13px', fontSize: 20 }}
                 onClick={() => {
                   audioEngine.playClick();
                   onBackHome();
@@ -877,7 +899,6 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
         </div>
       )}
 
-      {/* VICTORY & MISTAKE REVIEW SCREEN */}
       {battle.status === 'finished' && winnerPlayer && (
         <div className="modal-backdrop">
           <div className="glass-panel victory-card">
@@ -885,23 +906,20 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
               <h1 className="victory-title">
                 {battle.winner === 0 || !p2.isAi ? 'VICTORY' : 'DEFEAT'}
               </h1>
-              <div style={{ fontSize: 28, fontWeight: 900, marginTop: 4 }}>
-                🏆 {winnerPlayer.name} 获胜 · 词力全开，赢下这一局！
+              <div style={{ fontSize: 25, fontWeight: 900, marginTop: 4 }}>
+                {winnerPlayer.name} 获胜 · 知识点满，赢下一局
               </div>
               {campaignInfo && (
-                <div style={{ fontSize: 38, color: 'var(--gold)', marginTop: 6 }}>
+                <div style={{ fontSize: 36, color: 'var(--gold)', marginTop: 4 }}>
                   {[1, 2, 3].map((i) => (
-                    <span
-                      key={i}
-                      style={{ opacity: i <= campaignStars ? 1 : 0.22 }}
-                    >
+                    <span key={i} style={{ opacity: i <= campaignStars ? 1 : 0.2 }}>
                       ★
                     </span>
                   ))}
                 </div>
               )}
               {!campaignInfo && p2.isAi && (
-                <div style={{ fontSize: 18, color: 'var(--text-2)', marginTop: 4 }}>
+                <div style={{ fontSize: 16, color: 'var(--text-2)', marginTop: 4 }}>
                   AI 难度「{AI_TIER_MAP[config.aiTier].nameZh}」累计：胜{' '}
                   {aiRecords[config.aiTier].wins} · 负{' '}
                   {aiRecords[config.aiTier].losses}
@@ -914,57 +932,70 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
                 const hero = getHeroById(pl.heroId);
                 const isWin = battle.winner === pl.side;
                 const missedArr = Object.values(pl.missedWords);
+                const acc = getAccuracyPercent(pl);
 
                 return (
                   <div
                     key={pl.side}
                     className={`victory-side ${isWin ? 'winner' : ''}`}
                   >
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                        <img
-                          src={hero.avatar}
-                          alt={hero.nameZh}
+                    {isWin && <span className="win-stamp">WIN</span>}
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                      <img
+                        src={hero.avatar}
+                        alt={hero.nameZh}
+                        style={{
+                          width: 72,
+                          height: 72,
+                          borderRadius: '50%',
+                          objectFit: 'cover',
+                          border: `3px solid ${isWin ? '#4cd964' : 'rgba(255,255,255,0.25)'}`,
+                        }}
+                      />
+                      <div style={{ flex: 1, paddingRight: isWin ? 90 : 0 }}>
+                        <div style={{ fontSize: 26, fontWeight: 900 }}>
+                          {pl.name}{' '}
+                          <span style={{ fontSize: 15, color: 'var(--text-2)' }}>
+                            {hero.nameEn}
+                          </span>
+                        </div>
+                        <div
                           style={{
-                            width: 72,
-                            height: 72,
-                            borderRadius: '50%',
-                            objectFit: 'cover',
-                            border: '3px solid var(--gold)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 10,
+                            marginTop: 4,
                           }}
-                        />
-                        <div>
-                          <div style={{ fontSize: 28, fontWeight: 900 }}>
-                            {pl.name}{' '}
-                            <span style={{ fontSize: 17, color: 'var(--text-2)' }}>
-                              ({hero.nameZh})
-                            </span>
-                          </div>
-                          <div style={{ fontSize: 18, color: 'var(--gold)' }}>
-                            正确率 {getAccuracyPercent(pl)}%
+                        >
+                          <span
+                            style={{
+                              fontFamily: 'var(--font-display)',
+                              fontSize: 24,
+                              color: isWin ? '#4cd964' : 'var(--gold)',
+                            }}
+                          >
+                            {acc}%
+                          </span>
+                          <div
+                            style={{
+                              flex: 1,
+                              height: 8,
+                              borderRadius: 4,
+                              background: 'rgba(255,255,255,0.1)',
+                              overflow: 'hidden',
+                            }}
+                          >
+                            <div
+                              style={{
+                                width: `${acc}%`,
+                                height: '100%',
+                                background: isWin ? '#4cd964' : '#ff5a36',
+                              }}
+                            />
                           </div>
                         </div>
                       </div>
-                      {isWin && (
-                        <span
-                          style={{
-                            padding: '6px 18px',
-                            borderRadius: 10,
-                            background: 'var(--gold)',
-                            color: '#1c1100',
-                            fontFamily: 'var(--font-display)',
-                            fontSize: 26,
-                          }}
-                        >
-                          WIN
-                        </span>
-                      )}
                     </div>
 
                     <div className="victory-stats-grid">
@@ -972,29 +1003,29 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
                         <strong>
                           {pl.correctCount}/{pl.totalCount}
                         </strong>
-                        <span>答对题数</span>
+                        <span>答对</span>
                       </div>
                       <div className="stat-pill">
                         <strong>{pl.maxCombo}</strong>
-                        <span>最高连击</span>
+                        <span>连击</span>
                       </div>
                       <div className="stat-pill">
                         <strong>{pl.totalDamage}</strong>
-                        <span>总伤害</span>
+                        <span>伤害</span>
                       </div>
                       <div className="stat-pill">
                         <strong>{pl.hp}</strong>
-                        <span>剩余血量</span>
+                        <span>剩余</span>
                       </div>
                     </div>
 
-                    <div style={{ fontSize: 18, fontWeight: 800, color: '#ffd23f' }}>
+                    <div style={{ fontSize: 16, fontWeight: 800, color: '#ffd23f' }}>
                       要再练的词（{missedArr.length}）
                     </div>
                     <div className="missed-list">
                       {missedArr.length === 0 ? (
-                        <div style={{ color: '#86efac', padding: 14, fontSize: 18 }}>
-                          ✨ 零失误全胜发挥！本局没有错词。
+                        <div style={{ color: '#86efac', padding: 12, fontSize: 17 }}>
+                          本局零失误，表现稳健。
                         </div>
                       ) : (
                         missedArr.map((w) => {
@@ -1007,16 +1038,17 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
                                 <button
                                   type="button"
                                   className="spelling-mini-btn"
+                                  aria-label={`朗读 ${w.en}`}
                                   onClick={() => audioEngine.speakWord(w.en)}
                                 >
-                                  🔊
+                                  <IconVolumeOn size={15} />
                                 </button>
                                 <strong>{w.en}</strong>
                                 <span style={{ color: '#93c5fd' }}>{w.zh}</span>
                               </div>
                               <span
                                 style={{
-                                  fontSize: 15,
+                                  fontSize: 14,
                                   fontWeight: 800,
                                   color: redeemed ? '#4cd964' : '#ffb03a',
                                 }}
@@ -1033,23 +1065,18 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
               })}
             </div>
 
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'center',
-                gap: 22,
-              }}
-            >
+            <div style={{ display: 'flex', justifyContent: 'center', gap: 18 }}>
               <button
                 type="button"
                 className="btn-primary"
-                style={{ padding: '16px 46px', fontSize: 25 }}
+                style={{ padding: '14px 42px', fontSize: 22 }}
                 onClick={() => {
                   audioEngine.playClick();
                   onRematch();
                 }}
               >
-                🔁 再来一局
+                <IconRefresh size={20} />
+                <span>再来一局</span>
               </button>
 
               {campaignInfo &&
@@ -1060,8 +1087,8 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
                     type="button"
                     className="btn-primary"
                     style={{
-                      padding: '16px 46px',
-                      fontSize: 25,
+                      padding: '14px 42px',
+                      fontSize: 22,
                       background: 'linear-gradient(180deg, #4cd964, #16a34a)',
                       color: '#fff',
                       borderColor: '#bbf7d0',
@@ -1071,32 +1098,33 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
                       onNextCampaignStage();
                     }}
                   >
-                    ➡ 下一关 (Stage {campaignInfo.stage + 1})
+                    <span>下一关 (Stage {campaignInfo.stage + 1}) →</span>
                   </button>
                 )}
 
               <button
                 type="button"
                 className="btn-secondary"
-                style={{ padding: '16px 38px', fontSize: 23 }}
+                style={{ padding: '14px 32px', fontSize: 20 }}
                 onClick={() => {
                   audioEngine.playClick();
                   onChangeSetup();
                 }}
               >
-                🎛️ 换词表 / 换人
+                <span>换词表 / 换人</span>
               </button>
 
               <button
                 type="button"
                 className="btn-secondary"
-                style={{ padding: '16px 38px', fontSize: 23 }}
+                style={{ padding: '14px 32px', fontSize: 20 }}
                 onClick={() => {
                   audioEngine.playClick();
                   onBackHome();
                 }}
               >
-                🏠 回主页
+                <IconHome size={20} />
+                <span>回主页</span>
               </button>
             </div>
           </div>

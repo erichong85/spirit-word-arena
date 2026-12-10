@@ -10,7 +10,7 @@ function picWord(en: string, zh: string, slug?: string): WordItem {
 }
 
 export const BUILTIN_WORD_LISTS: WordList[] = [
-  // ==================== 小学 (6 套 × 16 词 = 96 词，全本地配图) ====================
+  // ==================== 小学 (7 套，共 125 词) ====================
   {
     id: 'elem-animals',
     name: '动物',
@@ -159,6 +159,44 @@ export const BUILTIN_WORD_LISTS: WordList[] = [
       picWord('fire', '火'),
       picWord('rainbow', '彩虹'),
       picWord('earth', '地球'),
+    ],
+  },
+  {
+    id: 'elem-unit5',
+    name: 'Unit 5',
+    grade: '小学',
+    unit: '课本同步 · 29 词',
+    builtin: true,
+    words: [
+      { en: 'planet', zh: '行星', phonetic: '/ˈplænɪt/' },
+      { ...picWord('earth', '地球'), phonetic: '/ɜːθ/' },
+      { en: 'sky', zh: '天；天空', phonetic: '/skaɪ/' },
+      { en: 'daytime', zh: '白天', phonetic: '/ˈdeɪtaɪm/' },
+      { ...picWord('cloud', '云'), phonetic: '/klaʊd/' },
+      { ...picWord('moon', '月球；月亮；卫星'), phonetic: '/muːn/' },
+      { ...picWord('star', '恒星；星'), phonetic: '/stɑː(r)/' },
+      { en: 'space', zh: '太空；空间', phonetic: '/speɪs/' },
+      { en: 'outer space', zh: '外太空', phonetic: '/ˈaʊtə(r) speɪs/' },
+      { en: 'space station', zh: '空间站' },
+      { en: 'ocean', zh: '大海；海洋', phonetic: '/ˈəʊʃn/' },
+      { en: 'marble', zh: '（玻璃）弹子', phonetic: '/ˈmɑːbl/' },
+      { en: 'satellite', zh: '人造卫星', phonetic: '/ˈsætəlaɪt/' },
+      { en: 'soil', zh: '土壤', phonetic: '/sɔɪl/' },
+      { en: 'alien', zh: '外星生物', phonetic: '/ˈeɪliən/' },
+      { en: 'sunrise', zh: '日出', phonetic: '/ˈsʌnraɪz/' },
+      { en: 'rover', zh: '探测器', phonetic: '/ˈrəʊvə(r)/' },
+      { en: 'into', zh: '朝；进入', phonetic: '/ˈɪntə/' },
+      { en: 'telescope', zh: '望远镜', phonetic: '/ˈtelɪskəʊp/' },
+      { en: 'astronaut', zh: '航天员；宇航员', phonetic: '/ˈæstrənɔːt/' },
+      { en: 'spaceship', zh: '宇宙飞船', phonetic: '/ˈspeɪsʃɪp/' },
+      { en: 'month', zh: '月；月份', phonetic: '/mʌnθ/' },
+      { en: 'taikonaut', zh: '中国航天员', phonetic: '/ˈtaɪkənɔːt/' },
+      { en: 'cloth', zh: '（一块）布；织物', phonetic: '/klɒθ/' },
+      { en: 'toothpaste', zh: '牙膏', phonetic: '/ˈtuːθpeɪst/' },
+      { en: 'question', zh: '问题', phonetic: '/ˈkwestʃən/' },
+      { en: 'sunset', zh: '日落', phonetic: '/ˈsʌnset/' },
+      { en: 'time', zh: '次；回', phonetic: '/taɪm/' },
+      { en: 'Mars', zh: '火星', phonetic: '/mɑːz/' },
     ],
   },
 
