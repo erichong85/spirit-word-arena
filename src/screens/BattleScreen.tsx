@@ -553,8 +553,8 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
     >
       <img
         className="battle-bg"
-        src="./assets/ui/arena.webp"
-        alt="幻灵武道馆擂台"
+        src="./assets/ui/arena.webp?v=2"
+        alt="巴黎埃菲尔铁塔夜景擂台"
       />
       <div className="battle-bg-overlay" />
       <canvas

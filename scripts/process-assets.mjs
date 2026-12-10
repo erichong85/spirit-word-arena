@@ -15,18 +15,22 @@ const HERO_IDS = [
   { id: 'leo', chroma: 'green' },
   { id: 'ember', chroma: 'green' },
   { id: 'blaze', chroma: 'green' },
+  { id: 'capri', chroma: 'green' },
   { id: 'yuki', chroma: 'green' },
   { id: 'pingo', chroma: 'green' },
   { id: 'koda', chroma: 'green' },
+  { id: 'hawkmoth', chroma: 'green' },
   { id: 'shiba', chroma: 'green' },
   { id: 'nyx', chroma: 'green' },
   { id: 'bolt', chroma: 'green' },
+  { id: 'hound', chroma: 'green' },
   { id: 'rocket', chroma: 'green' },
   { id: 'aegis', chroma: 'green' },
   { id: 'chip', chroma: 'green' },
   { id: 'bamboo', chroma: 'magenta' },
   { id: 'flora', chroma: 'magenta' },
   { id: 'zephyr', chroma: 'magenta' },
+  { id: 'caicai', chroma: 'green' },
 ];
 
 const WORD_SHEETS = {
@@ -261,6 +265,10 @@ const AVATAR_CROP_OVERRIDES = {
   bolt: { cx: 0.24, cy: 0.23, size: 0.26 },
   bamboo: { cx: 0.43, cy: 0.35, size: 0.24 },
   aegis: { cx: 0.47, cy: 0.2, size: 0.24 },
+  hound: { cx: 0.65, cy: 0.13, size: 0.25 },
+  capri: { cx: 0.5, cy: 0.17, size: 0.24 },
+  hawkmoth: { cx: 0.58, cy: 0.1, size: 0.21 },
+  caicai: { cx: 0.49, cy: 0.13, size: 0.27 },
 };
 
 async function processHeroes() {
@@ -444,7 +452,7 @@ function buildFallbackLogoSvg() {
         <stop offset="100%" stop-color="#38bdf8"/>
       </linearGradient>
     </defs>
-    <text x="480" y="138" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="112" font-weight="900" letter-spacing="10" fill="url(#goldMetal)" stroke="#2b0c00" stroke-width="14" paint-order="stroke">幻灵单词擂台</text>
+    <text x="480" y="138" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="112" font-weight="900" letter-spacing="10" fill="url(#goldMetal)" stroke="#2b0c00" stroke-width="14" paint-order="stroke">奇迹单词擂台</text>
     <text x="480" y="216" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="44" letter-spacing="14" fill="url(#iceSteel)" stroke="#071330" stroke-width="8" paint-order="stroke">SPIRIT WORD ARENA</text>
   </svg>`;
 }

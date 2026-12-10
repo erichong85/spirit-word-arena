@@ -1,4 +1,5 @@
 import React from 'react';
+import { HEROES } from '../data/heroes';
 import { audioEngine } from '../engine/audioEngine';
 import { IconBook, IconFlame, IconSwords, IconTrophy } from '../components/Icons';
 
@@ -23,18 +24,20 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     <div className="home-screen">
       <img
         className="home-bg"
-        src="./assets/ui/keyvisual.webp"
-        alt="幻灵单词擂台主视觉"
+        src="./assets/ui/keyvisual.webp?v=2"
+        alt="奇迹单词擂台主视觉"
       />
       <div className="home-vignette" />
 
       <div className="home-header">
         <img
           className="home-logo-img"
-          src="./assets/ui/logo.webp"
-          alt="幻灵单词擂台 SPIRIT WORD ARENA"
+          src="./assets/ui/logo.webp?v=2"
+          alt="奇迹单词擂台 SPIRIT WORD ARENA"
         />
-        <p className="home-subtitle">5 大流派 · 15 位幻灵 · 看图与拼写双模式</p>
+        <p className="home-subtitle">
+          5 大流派 · {HEROES.length} 位幻灵 · 看图与拼写双模式
+        </p>
       </div>
 
       <div className="home-bottom">
